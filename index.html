@@ -716,7 +716,7 @@ check(s.getAmountTotal() == convertKrwToJpy(krw));
       <li><span class="t pk">PK</span>order_id<em></em></li>
       <li><span class="t fk">FK</span>buyer_id<em data-i18n="eBuyer">구매자</em></li>
       <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">주문 고유키</em></li>
-      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">PG 거래 ID</em></li>
+      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">PG 거래 ID ※</em></li>
       <li>&nbsp;<span>total / used_point / pay</span><em data-i18n="eAmt">합계·포인트·결제액</em></li>
       <li>&nbsp;<span>order_status</span><em data-i18n="eOst">결제 완료·취소</em></li></ul></div>
     <div class="ent ent--item"><h4>order_item <small data-i18n="eItem">주문 상품</small></h4><ul>
@@ -746,7 +746,8 @@ check(s.getAmountTotal() == convertKrwToJpy(krw));
       <li>&nbsp;<span>base / bonus_point</span><em data-i18n="eBonus">기본·적립 포인트</em></li></ul></div>
   </div>
   <div class="rel" data-i18n="relLine"><span>PK = 고유 번호</span><span>FK = 다른 테이블과 연결</span><span>UQ = 같은 값 중복 불가</span><span><i class="swatch"></i>강조 표시 = 잔액·상태 컬럼</span></div>
-  <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="dataMore">나머지 13개는 작품, 장바구니, 리뷰, 신고, 문의, 공지, 알림, 팔로우 같은 테이블입니다. 전체는 데이터베이스 설계서와 ERD에 있습니다.</p>
+  <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="txNote">※ <code>imp_uid</code>는 처음 설계할 때 붙인 이름이 그대로 남은 컬럼입니다. 지금은 토스의 <code>paymentKey</code>와 Stripe의 결제 번호(<code>pi_…</code>)를 저장하고, 환불할 때 이 값으로 어느 결제 회사인지 구분합니다. 이름을 실제 의미에 맞게 바꾸는 것도 09의 DB 정리 목록에 넣어 두었습니다.</p>
+  <p class="muted" style="font-size:.84rem;margin-top:6px" data-i18n="dataMore">나머지 13개는 작품, 장바구니, 리뷰, 신고, 문의, 공지, 알림, 팔로우 같은 테이블입니다. 전체는 데이터베이스 설계서와 ERD에 있습니다.</p>
 </section>
 
 <!-- =============================== 04 상태 변화 =============================== -->
@@ -865,6 +866,7 @@ validatePoint(buyerId, total, usedPoint);
       <tr><td data-i18n="sd">비밀번호 재설정</td><td data-i18n="sdd">메일로 1회용 링크를 보냅니다. DB에는 링크 값을 그대로 두지 않고 변환한 값(해시)만 저장하며, 시간이 지나거나 한 번 쓰면 다시 쓸 수 없습니다.</td></tr>
       <tr><td data-i18n="se">정지된 회원</td><td data-i18n="sed">로그인해 있는 동안에도 요청마다 회원 상태를 확인해서, 관리자가 정지하면 바로 로그아웃됩니다.</td></tr>
       <tr><td data-i18n="sf">관리자 작업 기록</td><td data-i18n="sfd">환불·지급·정지 같은 작업은 누가, 무엇을, 왜 했는지 기록으로 남깁니다. 환불할 때는 사유를 꼭 적어야 합니다.</td></tr>
+      <tr><td data-i18n="sh">CSRF 보호</td><td data-i18n="shd">지금은 <b>꺼 둔 상태</b>입니다. 개발 중에 폼 전송이 막혀서 임시로 껐고, 원리를 공부한 뒤 다시 켤 예정입니다. (09 참고)</td></tr>
       <tr><td data-i18n="sg">비밀번호·키 관리</td><td data-i18n="sgd">회원 비밀번호는 암호화(BCrypt)해서 저장하고, DB 비밀번호와 결제 키는 GitHub에 올라가지 않는 곳에 둡니다.</td></tr>
     </tbody>
   </table></div>
@@ -937,7 +939,7 @@ validatePoint(buyerId, total, usedPoint);
   <div class="limits">
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">테스트 코드가 거의 없습니다</b><span class="muted" data-i18n="L1b">결제·환불은 테스트용 키로 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c">JUnit 5 · Mockito로 결제·환불 핵심 로직 단위 테스트 작성</b><span class="muted" data-i18n="L1d">실제 결제 회사 대신 가짜 객체를 넣어서, 중복 결제·금액 불일치·환불 실패 같은 상황을 테스트로 남기고 싶습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L2a">CSRF 보호를 꺼 두었습니다</b><span class="muted" data-i18n="L2b">다른 사이트에서 몰래 요청을 보내는 공격을 막는 기능인데, 개발 중에 폼 전송이 막혀서 일단 꺼 둔 상태입니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L2c">원리부터 제대로 이해하고 다시 켜기</b><span class="muted" data-i18n="L2d">Spring Security가 어떻게 동작하는지 공부한 뒤 다시 켜고, 결제 회사에서 돌아오는 주소처럼 꼭 필요한 곳만 예외로 두겠습니다.</span></div></div>
-    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다. <code>imp_uid</code>처럼 지금 의미와 맞지 않는 컬럼 이름도 남아 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L4a">결제가 끝난 뒤 돌아오는 페이지에서만 주문을 저장합니다</b><span class="muted" data-i18n="L4b">결제 후 바로 브라우저를 닫으면, 결제는 됐는데 주문이 없을 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L4c">웹훅 공부하기</b><span class="muted" data-i18n="L4d">결제 회사가 결과를 서버에 직접 알려 주는 기능(웹훅)을 받아서, 브라우저와 상관없이 주문이 저장되게 만들고 싶습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L5a">환율이 고정값(10원 = 1엔)입니다</b><span class="muted" data-i18n="L5b">실제 환율과 차이가 나고, 결제했을 때의 환율이 남지 않습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L5c">환율 API 연동</b><span class="muted" data-i18n="L5d">결제할 때의 환율을 주문에 함께 저장해서, 환불할 때도 같은 값을 쓰고 싶습니다.</span></div></div>
   </div>
@@ -1019,12 +1021,13 @@ validatePoint(buyerId, total, usedPoint);
     t3:'お金に関わるデータはこう保存します',
     dataL:'19テーブルのうち、お金に関わる6つです。会員のポイントと精算残高は <code>member</code> テーブルに持たせ、残高が変わるたびに<b>なぜ変わったのか(注文・精算・チャージ・出金申請)</b>の記録が必ず残るようにしました。',
     eMember:'会員', eRole:'一般・販売者・管理者', ePoint:'保有ポイント', eBal:'精算残高', eStatus:'正常・停止・退会',
-    eOrders:'注文', eBuyer:'購入者', eUid:'注文一意キー', eTx:'PG取引ID', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
+    eOrders:'注文', eBuyer:'購入者', eUid:'注文一意キー', eTx:'PG取引ID ※', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
     eItem:'注文商品', eOrd:'どの注文か', ePrd:'どの作品か', eSel:'販売者', ePrice:'購入時の価格', eIst:'決済・確定・キャンセル',
     eSettle:'精算', eOne:'商品1件につき1回', eFee:'販売価格・手数料・受取額', eRev:'返金時に記録',
     ePayout:'出金申請', eReq:'申請額', ePst:'申請・出金・差し戻し', eAdm:'処理した管理者',
     eCharge:'ポイントチャージ', eWho:'チャージした人', eIdem:'二重チャージ防止', ePay:'決済額', eBonus:'基本・還元ポイント',
     relLine:'<span>PK = 固有の番号</span><span>FK = 他のテーブルとつながる</span><span>UQ = 同じ値は登録不可</span><span><i class="swatch"></i>強調表示 ＝ 残高・ステータス列</span>',
+    txNote:'※ <code>imp_uid</code> は最初の設計時に付けた名前がそのまま残っている列です。現在は Toss の <code>paymentKey</code> と Stripe の決済番号(<code>pi_…</code>)を保存し、返金時はこの値でどの決済会社かを判別します。名前を実際の意味に合わせて変えることも、09 の DB 整理リストに入れています。',
     dataMore:'残りの13テーブルは、作品・カート・レビュー・通報・お問い合わせ・お知らせ・通知・フォローなどです。全体はデータベース設計書と ERD にあります。',
 
     // 04 상태 변화
@@ -1057,6 +1060,7 @@ validatePoint(buyerId, total, usedPoint);
     sd:'パスワードの再設定', sdd:'メールでワンタイムリンクを送ります。DBにはリンクの値をそのまま置かず、変換した値(ハッシュ)だけを保存し、時間が過ぎるか一度使うと二度と使えません。',
     se:'停止された会員', sed:'ログインしている間も、リクエストのたびに会員の状態を確認するので、管理者が停止するとすぐにログアウトされます。',
     sf:'管理者の作業記録', sfd:'返金・出金・停止などの作業は、誰が・何を・なぜ行ったかを記録に残します。返金するときは理由の入力が必須です。',
+    sh:'CSRF 保護', shd:'現在は<b>オフにしています</b>。開発中にフォーム送信がブロックされたため一時的にオフにしており、仕組みを学んだうえで再び有効にする予定です。(09 参照)',
     sg:'パスワード・キーの管理', sgd:'会員のパスワードは暗号化(BCrypt)して保存し、DBのパスワードや決済キーは GitHub に上がらない場所に置いています。',
 
     // 07 한·일 지원
@@ -1084,7 +1088,7 @@ validatePoint(buyerId, total, usedPoint);
     fxT:'今後の改善点', nowL:'現状', nextL:'改善方針',
     L1a:'テストコードがほとんどありません', L1b:'決済・返金はテスト用のキーで実際に操作して確認しました。', L1c:'JUnit 5・Mockitoによる決済・返金コアロジックの単体テスト作成', L1d:'本物の決済会社の代わりにテスト用のオブジェクトを使い、二重決済・金額の不一致・返金失敗などのケースをテストで確認できるようにする予定です。',
     L2a:'CSRF 保護をオフにしています', L2b:'他のサイトからこっそりリクエストを送る攻撃を防ぐ機能ですが、開発中にフォーム送信がブロックされたので、ひとまずオフにしています。', L2c:'仕組みを理解したうえで再び有効化', L2d:'Spring Security がどう動くかを勉強してからオンに戻し、決済会社から戻ってくるURLなど本当に必要な所だけを例外にします。',
-    L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
+    L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。<code>imp_uid</code> のように、今の意味と合わない列名も残っています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
     L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接通知する仕組み(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにする予定です。',
     L5a:'為替レートが固定値(10ウォン = 1円)です', L5b:'実際のレートとずれがあり、決済したときのレートも残りません。', L5c:'為替APIとの連携', L5d:'決済時のレートを注文と一緒に保存し、返金時にも同じ値を使う予定です。',
     stdT:'これから勉強したいこと・作ってみたいもの',
