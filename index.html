@@ -244,7 +244,7 @@ figcaption{font-size:.78rem;color:var(--ink-soft);margin-top:8px}
 .vbody h4{margin:6px 0 10px;font-size:.95rem}
 .vlabel{margin:8px 0 4px;font-size:.7rem;font-weight:600;color:var(--ink-faint)}
 .vfeat{display:flex;flex-wrap:wrap;gap:4px}
-.vfeat span{font-size:.74rem;padding:2px 8px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);color:var(--ink-soft)}
+.vfeat span{font-size:.72rem;padding:2px 8px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);color:var(--ink-soft)}
 .vflow{font-size:.76rem;line-height:1.7;color:var(--ink-soft)}
 .vflow i{font-style:normal;color:var(--strawberry);margin:0 4px}
 .vpl{font-weight:600;color:var(--strawberry-ink);white-space:nowrap}
@@ -502,8 +502,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 01</span><span class="vrole vrole--all" data-i18n="vr_all">공통</span></div>
         <h4 data-i18n="v1t">메인·회원가입·마이페이지</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v1f"><span>언어 전환 (쿠키 저장)</span><span>회원가입·로그인 (Spring Security, BCrypt)</span><span>프로필 편집 (이미지 업로드)</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v1f"><span>Thymeleaf</span><span>CookieLocaleResolver + kobo-i18n.js</span><span>Spring Security 폼 로그인</span><span>BCryptPasswordEncoder</span><span>MultipartFile 업로드 (파일 시그니처 검사)</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v1l"><span>메인</span><i>→</i><span>언어 전환</span><i>→</i><span>회원가입</span><i>→</i><span>로그인</span><i>→</i><span>마이페이지</span><i>→</i><span>프로필 수정</span></div>
       </div>
@@ -513,8 +513,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 02</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
         <h4 data-i18n="v2t">작품 찾기</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v2f"><span>카테고리 필터·정렬</span><span>키워드 검색 (MyBatis 동적 SQL)</span><span>작품 상세·크리에이터 프로필</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v2f"><span>Spring MVC (@RequestParam)</span><span>MyBatis 동적 SQL (&lt;if&gt;·&lt;choose&gt;)</span><span>Thymeleaf</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v2l"><span>작품 목록</span><i>→</i><span>카테고리·정렬</span><i>→</i><span>검색</span><i>→</i><span>작품 상세</span><i>→</i><span>크리에이터 프로필</span></div>
       </div>
@@ -524,8 +524,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 03</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
         <h4 data-i18n="v3t">구매·결제·포인트 충전</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v3f"><span>장바구니</span><span>토스페이먼츠 (원화) · Stripe (엔화)</span><span>서버에서 결제 금액 재검증</span><span>포인트 충전·보너스 적립</span><span>포인트 결제</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v3f"><span>Toss Payments SDK v2 · 결제 승인 API</span><span>Stripe Checkout Session</span><span>PaymentGateway 인터페이스</span><span>@Transactional</span><span>서버 측 금액 재검증</span><span>UNIQUE 제약 + DuplicateKeyException</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v3l"><span>장바구니</span><i>→</i><span>결제</span><i>→</i><span>결제 완료</span><i>→</i><span>포인트 충전</span><i>→</i><span>포인트로 구매</span></div>
       </div>
@@ -535,8 +535,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 04</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
         <h4 data-i18n="v4t">구매 확정·취소·리뷰</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v4f"><span>첫 다운로드 = 구매 확정</span><span>확정 전 주문 취소 (결제 취소)</span><span>리뷰 작성·수정</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v4f"><span>구매 여부 확인 후 파일 다운로드</span><span>조건부 UPDATE (WHERE status = …)</span><span>PG 결제 취소 API</span><span>@Transactional</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v4l"><span>구매 내역</span><i>→</i><span>다운로드</span><i>→</i><span>구매 확정</span><i>→</i><span>주문 취소</span><i>→</i><span>리뷰 작성</span></div>
       </div>
@@ -546,8 +546,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 05</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
         <h4 data-i18n="v5t">신고·문의·알림</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v5f"><span>작품 신고</span><span>1:1 문의</span><span>알림 확인·읽음 처리</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v5f"><span>Spring MVC 폼 처리</span><span>MyBatis CRUD</span><span>알림 읽음 처리 (UPDATE)</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v5l"><span>작품 상세</span><i>→</i><span>신고</span><i>→</i><span>문의 작성</span><i>→</i><span>알림 확인</span></div>
       </div>
@@ -557,8 +557,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 06</span><span class="vrole vrole--cre" data-i18n="vr_cre">크리에이터</span></div>
         <h4 data-i18n="v6t">크리에이터 신청</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v6f"><span>크리에이터 신청서 작성</span><span>신청 상태 표시 (관리자 심사 대기)</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v6f"><span>Spring Security 권한(ROLE) 제어</span><span>신청 상태값 관리</span><span>MyBatis</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v6l"><span>마이페이지</span><i>→</i><span>크리에이터 신청</span><i>→</i><span>신청서 작성</span><i>→</i><span>심사 대기</span></div>
       </div>
@@ -568,8 +568,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 07</span><span class="vrole vrole--cre" data-i18n="vr_cre">크리에이터</span></div>
         <h4 data-i18n="v7t">작품 등록·판매 통계·정산</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v7f"><span>작품 등록 (썸네일·미리보기·판매 파일 업로드)</span><span>작품 수정·비공개</span><span>판매 통계</span><span>수수료 10% 정산</span><span>지급 요청 (최소 1만 원)</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v7f"><span>MultipartFile 업로드 (파일 시그니처 검사)</span><span>판매 파일 비공개 경로 저장</span><span>MyBatis 집계 SQL (SUM·GROUP BY)</span><span>조건부 UPDATE (잔액 ≥ 요청액)</span><span>@Transactional</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v7l"><span>작품 등록</span><i>→</i><span>작품 수정</span><i>→</i><span>판매 통계</span><i>→</i><span>정산 내역</span><i>→</i><span>지급 요청</span></div>
       </div>
@@ -579,8 +579,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 08</span><span class="vrole vrole--adm" data-i18n="vr_adm">관리자</span></div>
         <h4 data-i18n="v8t">관리자 기능</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v8f"><span>대시보드</span><span>크리에이터 심사</span><span>회원·작품 관리</span><span>거래·정산 내역</span><span>지급 요청 처리</span><span>신고·리뷰 관리</span><span>문의 답변·공지 관리</span><span>작업 기록</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v8f"><span>Spring Security (ADMIN 권한)</span><span>SELECT … FOR UPDATE (행 잠금)</span><span>@Transactional + PG 취소는 마지막</span><span>조건부 UPDATE (중복 처리 방지)</span><span>요청마다 회원 상태 확인 (정지 즉시 로그아웃)</span><span>관리자 작업 기록 (감사 로그)</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v8l"><span>대시보드</span><i>→</i><span>크리에이터 심사</span><i>→</i><span>회원·작품</span><i>→</i><span>거래·정산</span><i>→</i><span>지급·신고·리뷰</span><i>→</i><span>문의·공지</span><i>→</i><span>작업 기록</span></div>
       </div>
@@ -590,8 +590,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="vbody">
         <div class="vhead"><span class="vno">DEMO 09</span><span class="vrole vrole--all" data-i18n="vr_all">공통</span></div>
         <h4 data-i18n="v9t">회원 탈퇴</h4>
-        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
-        <div class="vfeat" data-i18n="v9f"><span>회원 탈퇴</span><span>탈퇴한 계정 로그인 차단</span></div>
+        <p class="vlabel" data-i18n="vFeat">사용 기술</p>
+        <div class="vfeat" data-i18n="v9f"><span>Spring Security 로그아웃 · 세션 무효화</span><span>로그인 시 회원 상태 확인 (탈퇴 계정 차단)</span></div>
         <p class="vlabel" data-i18n="vFlow">흐름</p>
         <div class="vflow" data-i18n="v9l"><span>마이페이지</span><i>→</i><span>회원 탈퇴</span><i>→</i><span>로그아웃</span><i>→</i><span>다시 로그인 → 실패</span></div>
       </div>
@@ -989,8 +989,8 @@ validatePoint(buyerId, total, usedPoint);
     dc2:'システム設計書', dc2d:'<em class="dq">どう動くか:</em>全体の構成、ページごとの権限、処理の順番',
     dc3:'データベース設計書', dc3d:'<em class="dq">何を保存するか:</em>19テーブルと各項目の意味',
     dc4d:'<em class="dq">テーブル同士がどうつながるか:</em>主要8テーブルのつながりを、図にまとめました',
-    demoT:'デモ動画', demoN:'機能ごとに9本の動画に分けました。サムネイルを押すと、この場で再生されます。', demoPl:'再生リスト全体 ↗', vFeat:'使った機能', vFlow:'流れ', vr_all:'共通', vr_buy:'購入者', vr_cre:'クリエイター', vr_adm:'管理者',
-    v1t:'トップページ・会員登録・マイページ', v1f:'<span>言語切替（Cookie保存）</span><span>会員登録・ログイン（Spring Security・BCrypt）</span><span>プロフィール編集（画像アップロード）</span>', v1l:'<span>トップ</span><i>→</i><span>言語切替</span><i>→</i><span>会員登録</span><i>→</i><span>ログイン</span><i>→</i><span>マイページ</span><i>→</i><span>プロフィール編集</span>', v2t:'作品を探す', v2f:'<span>カテゴリ絞り込み・並び替え</span><span>キーワード検索（MyBatis動的SQL）</span><span>作品詳細・クリエイタープロフィール</span>', v2l:'<span>作品一覧</span><i>→</i><span>カテゴリ・並び替え</span><i>→</i><span>検索</span><i>→</i><span>作品詳細</span><i>→</i><span>クリエイタープロフィール</span>', v3t:'購入・決済・ポイントチャージ', v3f:'<span>カート</span><span>Toss Payments（ウォン）・Stripe（円）</span><span>サーバー側で決済金額を再検証</span><span>ポイントチャージ・ボーナス付与</span><span>ポイント決済</span>', v3l:'<span>カート</span><i>→</i><span>決済</span><i>→</i><span>決済完了</span><i>→</i><span>ポイントチャージ</span><i>→</i><span>ポイントで購入</span>', v4t:'購入確定・キャンセル・レビュー', v4f:'<span>初回ダウンロード＝購入確定</span><span>確定前の注文キャンセル（決済取消）</span><span>レビューの作成・編集</span>', v4l:'<span>購入履歴</span><i>→</i><span>ダウンロード</span><i>→</i><span>購入確定</span><i>→</i><span>注文キャンセル</span><i>→</i><span>レビュー作成</span>', v5t:'通報・お問い合わせ・通知', v5f:'<span>作品の通報</span><span>1:1お問い合わせ</span><span>通知の確認・既読処理</span>', v5l:'<span>作品詳細</span><i>→</i><span>通報</span><i>→</i><span>お問い合わせ作成</span><i>→</i><span>通知を確認</span>', v6t:'クリエイター申請', v6f:'<span>クリエイター申請フォーム</span><span>申請状況の表示（管理者の審査待ち）</span>', v6l:'<span>マイページ</span><i>→</i><span>クリエイター申請</span><i>→</i><span>申請フォーム入力</span><i>→</i><span>審査待ち</span>', v7t:'作品登録・販売統計・精算', v7f:'<span>作品登録（サムネイル・プレビュー・販売ファイル）</span><span>作品の編集・非公開</span><span>販売統計</span><span>手数料10%を引いた精算</span><span>出金申請（1万ウォン以上）</span>', v7l:'<span>作品登録</span><i>→</i><span>作品編集</span><i>→</i><span>販売統計</span><i>→</i><span>精算履歴</span><i>→</i><span>出金申請</span>', v8t:'管理者機能', v8f:'<span>ダッシュボード</span><span>クリエイター審査</span><span>会員・作品管理</span><span>取引・精算履歴</span><span>出金申請の処理</span><span>通報・レビュー管理</span><span>お問い合わせ回答・お知らせ管理</span><span>操作履歴</span>', v8l:'<span>ダッシュボード</span><i>→</i><span>クリエイター審査</span><i>→</i><span>会員・作品</span><i>→</i><span>取引・精算</span><i>→</i><span>出金・通報・レビュー</span><i>→</i><span>お問い合わせ・お知らせ</span><i>→</i><span>操作履歴</span>', v9t:'退会', v9f:'<span>会員退会</span><span>退会済みアカウントのログイン制限</span>', v9l:'<span>マイページ</span><i>→</i><span>退会</span><i>→</i><span>ログアウト</span><i>→</i><span>再ログイン → 失敗</span>',
+    demoT:'デモ動画', demoN:'機能ごとに9本の動画に分けました。サムネイルを押すと、この場で再生されます。', demoPl:'再生リスト全体 ↗', vFeat:'使用技術', vFlow:'流れ', vr_all:'共通', vr_buy:'購入者', vr_cre:'クリエイター', vr_adm:'管理者',
+    v1t:'トップページ・会員登録・マイページ', v1f:'<span>Thymeleaf</span><span>CookieLocaleResolver + kobo-i18n.js</span><span>Spring Security フォームログイン</span><span>BCryptPasswordEncoder</span><span>MultipartFile アップロード（ファイルシグネチャ検査）</span>', v1l:'<span>トップ</span><i>→</i><span>言語切替</span><i>→</i><span>会員登録</span><i>→</i><span>ログイン</span><i>→</i><span>マイページ</span><i>→</i><span>プロフィール編集</span>', v2t:'作品を探す', v2f:'<span>Spring MVC（@RequestParam）</span><span>MyBatis 動的SQL（&lt;if&gt;・&lt;choose&gt;）</span><span>Thymeleaf</span>', v2l:'<span>作品一覧</span><i>→</i><span>カテゴリ・並び替え</span><i>→</i><span>検索</span><i>→</i><span>作品詳細</span><i>→</i><span>クリエイタープロフィール</span>', v3t:'購入・決済・ポイントチャージ', v3f:'<span>Toss Payments SDK v2・決済承認API</span><span>Stripe Checkout Session</span><span>PaymentGateway インターフェース</span><span>@Transactional</span><span>サーバー側の金額再検証</span><span>UNIQUE制約 + DuplicateKeyException</span>', v3l:'<span>カート</span><i>→</i><span>決済</span><i>→</i><span>決済完了</span><i>→</i><span>ポイントチャージ</span><i>→</i><span>ポイントで購入</span>', v4t:'購入確定・キャンセル・レビュー', v4f:'<span>購入確認後のファイルダウンロード</span><span>条件付きUPDATE（WHERE status = …）</span><span>PG決済取消API</span><span>@Transactional</span>', v4l:'<span>購入履歴</span><i>→</i><span>ダウンロード</span><i>→</i><span>購入確定</span><i>→</i><span>注文キャンセル</span><i>→</i><span>レビュー作成</span>', v5t:'通報・お問い合わせ・通知', v5f:'<span>Spring MVC フォーム処理</span><span>MyBatis CRUD</span><span>通知の既読処理（UPDATE）</span>', v5l:'<span>作品詳細</span><i>→</i><span>通報</span><i>→</i><span>お問い合わせ作成</span><i>→</i><span>通知を確認</span>', v6t:'クリエイター申請', v6f:'<span>Spring Security 権限（ROLE）制御</span><span>申請ステータス管理</span><span>MyBatis</span>', v6l:'<span>マイページ</span><i>→</i><span>クリエイター申請</span><i>→</i><span>申請フォーム入力</span><i>→</i><span>審査待ち</span>', v7t:'作品登録・販売統計・精算', v7f:'<span>MultipartFile アップロード（ファイルシグネチャ検査）</span><span>販売ファイルを非公開パスに保存</span><span>MyBatis 集計SQL（SUM・GROUP BY）</span><span>条件付きUPDATE（残高 ≥ 申請額）</span><span>@Transactional</span>', v7l:'<span>作品登録</span><i>→</i><span>作品編集</span><i>→</i><span>販売統計</span><i>→</i><span>精算履歴</span><i>→</i><span>出金申請</span>', v8t:'管理者機能', v8f:'<span>Spring Security（ADMIN権限）</span><span>SELECT … FOR UPDATE（行ロック）</span><span>@Transactional + PG取消は最後</span><span>条件付きUPDATE（二重処理防止）</span><span>リクエスト毎の会員状態確認（停止で即ログアウト）</span><span>管理者の操作履歴（監査ログ）</span>', v8l:'<span>ダッシュボード</span><i>→</i><span>クリエイター審査</span><i>→</i><span>会員・作品</span><i>→</i><span>取引・精算</span><i>→</i><span>出金・通報・レビュー</span><i>→</i><span>お問い合わせ・お知らせ</span><i>→</i><span>操作履歴</span>', v9t:'退会', v9f:'<span>Spring Security ログアウト・セッション無効化</span><span>ログイン時の会員状態確認（退会済みアカウントを遮断）</span>', v9l:'<span>マイページ</span><i>→</i><span>退会</span><i>→</i><span>ログアウト</span><i>→</i><span>再ログイン → 失敗</span>',
 
     // 01 전체 구조
     t1:'全体の構成',
