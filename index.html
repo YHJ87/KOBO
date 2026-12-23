@@ -3,300 +3,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kobo — 결제 중심 백엔드 포트폴리오</title>
-<meta name="description" content="토스페이먼츠(KRW)와 Stripe(JPY)를 하나의 주문 흐름에 연결한 디지털 작품 마켓 Kobo의 백엔드 포트폴리오">
+<title>Kobo — 한·일 결제 디지털 작품 마켓 포트폴리오</title>
+<meta name="description" content="한국은 토스페이먼츠, 일본은 Stripe로 결제하는 디지털 작품 마켓 Kobo의 백엔드 포트폴리오 (Spring Boot · MyBatis · MySQL)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='4' y='6' width='40' height='36' rx='14' fill='%23ff8db0' stroke='%232b2745' stroke-width='3'/%3E%3Ccircle cx='17' cy='23' r='2.6' fill='%232b2745'/%3E%3Ccircle cx='31' cy='23' r='2.6' fill='%232b2745'/%3E%3Cpath d='M19 30c1.4 2 3.2 3 5 3s3.6-1 5-3' fill='none' stroke='%232b2745' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* =====================================================================
    Kobo Portfolio
-   - 디자인 토큰은 Kobo 서비스(style.css)와 같은 값을 씁니다.
-   - 규칙: 바탕은 하얗고 단정하게, 귀여움은 '포인트'로만.
-     (로고 얼굴, 섹션 번호 스티커, 영수증 도장, 푸터에서 빼꼼)
+   - 색·글꼴은 Kobo 서비스(style.css)와 같은 값
+   - 규칙: 바탕은 하얗고 여백은 넉넉하게. 진한 잉크색 테두리는 '눌러볼 수 있는 것'에만
+     (설계서 카드, 언어 버튼). 나머지는 옅은 선과 파스텔 바탕으로만 구분해요.
+   - 귀여운 포인트: 로고 얼굴, 기울어진 섹션 번호, 숫자의 둥근 글꼴
    ===================================================================== */
 :root{
-  --ink:#2b2745; --ink-soft:#6a6585; --line:#e7e1f7; --line-strong:#cfc6ea;
-  --paper:#fcfaff; --surface:#fff;
-  --strawberry:#ff8db0; --strawberry-soft:#ffe3ec;
-  --butter:#ffe49a; --butter-soft:#fff4cf;
-  --mint:#a8ebd2; --mint-soft:#dff7ee;
-  --lilac:#d9d0ff; --lilac-soft:#f2eeff;
+  --ink:#2b2745; --ink-soft:#6a6585; --ink-faint:#9a95b3;
+  --line:#ece7f8; --line-strong:#d9d2ef;
+  --paper:#fcfaff; --surface:#fff; --code-bg:#f8f6fe;
+  --strawberry:#ff8db0; --strawberry-soft:#ffe9f0; --strawberry-ink:#c2456f;
+  --butter:#ffe49a; --butter-soft:#fff6d8;
+  --mint:#a8ebd2; --mint-soft:#e5f8f0; --mint-ink:#13795b;
+  --lilac:#d9d0ff; --lilac-soft:#f4f1ff;
   --font:"Pretendard JP Variable","Pretendard JP",Pretendard,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Apple SD Gothic Neo","Noto Sans KR","Noto Sans JP","Malgun Gothic",Meiryo,system-ui,sans-serif;
   --logo:"Fredoka",var(--font);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px;
-  --wrap:1080px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --wrap:1040px;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+body{overflow-x:clip;margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 :lang(ko){word-break:keep-all}
 :lang(ja){line-break:strict}
 h1,h2,h3,h4,p,ul,ol{margin-top:0}
-h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1,h2,h3,h4{line-height:1.4;text-wrap:balance}
 a{color:inherit}
-code{font-family:var(--mono);font-size:.86em;background:var(--lilac-soft);padding:.1em .4em;border-radius:6px;word-break:break-all}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+b,strong{font-weight:700}
+code{font-family:var(--mono);font-size:.82em;background:var(--lilac-soft);padding:.06em .36em;border-radius:5px}
+.muted{color:var(--ink-soft)}
 
 /* ---------- 상단 바 ---------- */
-.topbar{position:sticky;top:0;z-index:20;background:rgba(252,250,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.topbar__in{display:flex;align-items:center;gap:20px;height:60px}
-.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--logo);font-weight:600;font-size:1.3rem;letter-spacing:.01em}
-.mark{width:30px;height:30px;flex:none}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(252,250,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar__in{max-width:var(--wrap);margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--logo);font-weight:600;font-size:1.2rem}
+.logo small{font-family:var(--font);font-weight:500;font-size:.76rem;color:var(--ink-faint);margin-left:2px}
+.mark{width:26px;height:26px;flex:none}
 .mark .eye{transform-box:fill-box;transform-origin:center}
-.logo:hover .eye,.footer__peek:hover .eye{animation:blink .5s ease}
+.logo:hover .eye{animation:blink .5s ease}
 @keyframes blink{40%{transform:scaleY(.15)}}
-.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav a{white-space:nowrap;text-decoration:none;font-size:.9rem;color:var(--ink-soft);padding:6px 10px;border-radius:999px}
-.nav a:hover{color:var(--ink);background:var(--lilac-soft)}
-.lang{display:flex;border:1.5px solid var(--ink);border-radius:999px;padding:2px;flex:none;background:#fff}
-.lang button{font:inherit;font-size:.8rem;font-weight:700;border:0;background:none;color:var(--ink-soft);padding:3px 11px;border-radius:999px;cursor:pointer}
+.top-links{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:.84rem}
+.top-links a{text-decoration:none;color:var(--ink-soft)}
+.top-links a:hover{color:var(--ink)}
+.lang{display:flex;border:1.5px solid var(--ink);border-radius:999px;padding:2px;background:#fff}
+.lang button{font:inherit;font-size:.74rem;font-weight:700;border:0;background:none;color:var(--ink-soft);padding:1px 10px;border-radius:999px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
 
-/* ---------- 히어로 ---------- */
-.hero{padding:72px 0 56px}
-.hero__grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
-.eyebrow{display:inline-flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
-.tag{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
-.hero h1{font-family:var(--logo);font-size:clamp(3rem,7vw,4.6rem);font-weight:600;letter-spacing:-.01em;margin:0 0 4px;display:flex;align-items:center;gap:14px}
-.hero h1 .mark{width:.95em;height:.95em}
-.hero__tagline{font-size:1.15rem;font-weight:600;color:var(--ink-soft);margin-bottom:22px}
-.hero__lede{font-size:1.06rem;max-width:34em;margin-bottom:28px}
-.hl{background:linear-gradient(transparent 58%,var(--butter) 58%);padding:0 2px}
-.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:.92rem;margin:0;padding:18px 0 0;border-top:1px dashed var(--line-strong)}
-.meta div{display:flex;gap:10px}
-.meta dt{color:var(--ink-soft);min-width:5.5em}
+/* ---------- 레이아웃 ---------- */
+.layout{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+main{min-width:0;padding-bottom:24px}
+
+
+/* ---------- 첫 화면 ---------- */
+.hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
+.eyebrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tag{font-size:.7rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
+.hero h1{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:700;margin-bottom:14px;letter-spacing:-.01em}
+.hero h1 .k{font-family:var(--logo);font-weight:600}
+.hero__lede{font-size:.98rem;color:var(--ink-soft);margin-bottom:22px;max-width:36em}
+.hero__lede b{color:var(--ink);font-weight:600;background:linear-gradient(transparent 62%,var(--butter-soft) 62%)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.82rem;margin:0}
+.meta div{display:flex;gap:8px}
+.meta dt{color:var(--ink-faint);white-space:nowrap}
 .meta dd{margin:0;font-weight:600}
 .meta a{text-decoration-color:var(--strawberry);text-underline-offset:3px}
 
-/* 영수증 카드 (귀여운 포인트 1) */
-.receipt{position:relative;background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px 24px 28px;font-size:.92rem;box-shadow:6px 6px 0 var(--lilac);transform:rotate(1.2deg)}
-.receipt::after{content:"";position:absolute;left:-1.5px;right:-1.5px;bottom:-11px;height:12px;background:radial-gradient(circle at 8px -2px,transparent 8px,var(--surface) 8.5px) 0 0/16px 12px repeat-x;filter:drop-shadow(0 1.5px 0 var(--ink))}
-.receipt__head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.74rem;color:var(--ink-soft);margin-bottom:14px;letter-spacing:.04em}
-.receipt__row{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
-.receipt__row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
-.receipt__row--minus span:last-child{color:#c8284f}
-.receipt hr{border:0;border-top:1.5px dashed var(--line-strong);margin:12px 0}
-.receipt__total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:1.05rem}
-.receipt__total small{display:block;font-weight:500;font-size:.8rem;color:var(--ink-soft);text-align:right}
-.receipt__pg{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
-.pg{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid var(--ink)}
-.pg--toss{background:var(--mint-soft)}
-.pg--stripe{background:var(--lilac-soft)}
-.pg--point{background:var(--butter-soft)}
-.stamp{position:absolute;right:-24px;top:-30px;z-index:2;width:78px;height:78px;border-radius:50%;border:2.5px solid var(--strawberry);color:var(--strawberry);display:grid;place-items:center;transform:rotate(-14deg);font-family:var(--logo);font-weight:600;font-size:.8rem;line-height:1;text-align:center;background:rgba(255,227,236,.35)}
-.stamp svg{width:26px;height:26px;display:block;margin:0 auto 3px}
+/* 코드 폴더 구성 카드 */
+.folders{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 12px;box-shadow:4px 4px 0 var(--lilac-soft);font-size:.8rem}
+.folders__head{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px dashed var(--line-strong)}
+.folders__head svg{width:18px;height:18px;flex:none}
+.folders__head b{font-size:.84rem;white-space:nowrap}
+.folders__head span{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--ink-faint)}
+.folders ul{list-style:none;margin:0;padding:0}
+.folders li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line)}
+.folders li:last-child{border-bottom:0}
+.folders code{background:none;padding:0;font-size:.74rem;font-weight:600;color:var(--ink)}
+.folders li > span:not(.fc){color:var(--ink-soft);font-size:.76rem;white-space:nowrap}
+.fc{font-family:var(--logo);font-weight:600;font-size:.72rem;color:var(--ink-faint);min-width:18px;text-align:right}
+.folders__pay{margin:6px 0;padding:9px 10px;border-radius:var(--r-md);background:var(--mint-soft)}
+.folders__pay > div{display:flex;align-items:center;gap:8px}
+.folders__pay > div span{font-size:.76rem;font-weight:600;color:var(--mint-ink)}
+.folders__pay p{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.chip{font-size:.66rem;padding:1px 7px;border-radius:999px;background:#fff;color:var(--ink-soft);white-space:nowrap}
+.chip small{font-size:.6rem;color:var(--ink-faint)}
+.chip--toss{color:var(--mint-ink)}.chip--stripe{color:#5b4fb0}
+.folders__note{margin:6px 2px 0;font-size:.64rem;color:var(--ink-faint);text-align:right}
 
-/* ---------- 숫자 ---------- */
-.stats{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
-.stat{padding:20px 14px;text-align:center;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0}
-.stat b{display:block;font-family:var(--logo);font-size:2rem;font-weight:600;line-height:1.1}
-.stat span{font-size:.82rem;color:var(--ink-soft)}
+/* 숫자 */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);margin:40px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:0 12px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:var(--logo);font-size:1.5rem;font-weight:600;line-height:1.2}
+.stat span{font-size:.74rem;color:var(--ink-soft)}
 
 /* ---------- 섹션 공통 ---------- */
-section{padding:80px 0 0}
-.sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
-.num{flex:none;font-family:var(--logo);font-weight:600;font-size:.95rem;width:42px;height:30px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:999px;transform:rotate(-4deg);margin-top:4px}
-.num--s{background:var(--strawberry-soft)}.num--m{background:var(--mint-soft)}.num--b{background:var(--butter-soft)}.num--l{background:var(--lilac-soft)}
-.sec-head h2{font-size:clamp(1.5rem,3vw,1.9rem);margin:0}
-.sec-lede{color:var(--ink-soft);max-width:44em;margin:0 0 32px 56px}
+section{padding-top:88px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.num{flex:none;font-family:var(--logo);font-weight:600;font-size:.78rem;padding:1px 9px;border-radius:999px;transform:rotate(-5deg)}
+.num--s{background:var(--strawberry-soft);color:var(--strawberry-ink)}
+.num--m{background:var(--mint-soft);color:var(--mint-ink)}
+.num--b{background:var(--butter-soft);color:#8a6a00}
+.num--l{background:var(--lilac-soft);color:#5b4fb0}
+.sec-head h2{font-size:1.32rem;font-weight:700;margin:0}
+.sec-lede{color:var(--ink-soft);font-size:.95rem;max-width:44em;margin-bottom:28px}
+.sec-lede b{color:var(--ink);font-weight:600}
+h3.sub{font-size:.98rem;font-weight:700;margin:40px 0 14px;display:flex;align-items:center;gap:8px}
+h3.sub::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--strawberry)}
 
-/* ---------- 영상 자리 ---------- */
-.video{aspect-ratio:16/7;border:2px dashed var(--line-strong);border-radius:var(--r-xl);background:repeating-linear-gradient(-45deg,var(--surface) 0 14px,var(--paper) 14px 28px);display:grid;place-items:center;text-align:center;color:var(--ink-soft)}
-.video svg{width:56px;height:56px;opacity:.8;margin-bottom:8px}
-.video b{display:block;color:var(--ink);font-size:1.05rem}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 
-/* ---------- 결제 흐름 ---------- */
-.flow{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:stretch}
-.flow__start{border:1.5px solid var(--ink);border-radius:var(--r-lg);background:var(--surface);padding:20px;display:flex;flex-direction:column;justify-content:center}
-.flow__start h3{font-size:1.05rem;margin-bottom:6px}
-.flow__start p{font-size:.86rem;color:var(--ink-soft);margin:0}
-.lanes{display:grid;gap:12px}
-.lane{display:grid;grid-template-columns:136px 1fr;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
-.lane__label{padding:16px;display:flex;flex-direction:column;justify-content:center;gap:2px;font-weight:700;border-right:1px solid var(--line)}
-.lane__label small{font-weight:500;font-size:.78rem;color:var(--ink-soft)}
-.lane--toss .lane__label{background:var(--mint-soft)}
-.lane--stripe .lane__label{background:var(--lilac-soft)}
-.lane--point .lane__label{background:var(--butter-soft)}
-.steps{list-style:none;margin:0;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.86rem}
-.steps li{padding:5px 10px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line)}
-.steps li.key{border-color:var(--ink);font-weight:600}
-.steps li.arrow{background:none;border:0;padding:0;color:var(--line-strong)}
-.flow__end{grid-column:1/-1;border:1.5px solid var(--ink);border-radius:var(--r-lg);background:var(--surface);padding:18px 22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
-.flow__end h3{font-size:1rem;margin:0}
-.flow__end p{margin:0;font-size:.9rem;color:var(--ink-soft)}
+/* 코드: 밝은 바탕 */
+pre{margin:0;background:var(--code-bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;font-family:var(--mono);font-size:.72rem;line-height:1.75;overflow-x:auto}
+pre .c{color:var(--ink-faint)}pre .k{color:var(--strawberry-ink)}pre .s{color:var(--mint-ink)}pre .h{background:var(--butter-soft);border-radius:3px;box-shadow:0 0 0 2px var(--butter-soft)}
+figure{margin:0;min-width:0}
+figcaption{font-size:.78rem;color:var(--ink-soft);margin-top:8px}
+.file{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.66rem;color:var(--ink-faint);background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-md) var(--r-md) 0 0;padding:6px 12px}
+.file + pre{border-radius:0 0 var(--r-md) var(--r-md)}
 
-.code{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-pre{margin:0;background:var(--ink);color:#efeaff;border-radius:var(--r-md);padding:18px 20px;font-family:var(--mono);font-size:.8rem;line-height:1.65;overflow-x:auto}
-pre .c{color:#a59fc4}pre .k{color:var(--strawberry)}pre .s{color:var(--mint)}
-.code figcaption{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
-.code figure{margin:0;min-width:0}
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem;background:var(--surface)}
+.tbl th,.tbl td{padding:11px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font-size:.72rem;letter-spacing:.03em;color:var(--ink-faint);font-weight:600;background:var(--surface)}
+.tbl td:first-child{font-weight:600;white-space:nowrap;width:1%}
+.tbl td:last-child{color:var(--ink-soft)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg)}
 
-/* ---------- 안전장치 카드 ---------- */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
-.card__icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;font-size:1.1rem}
-.card h3{font-size:1.02rem;margin-bottom:8px}
-.card p{font-size:.9rem;color:var(--ink-soft);margin:0}
-.card .where{display:block;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);opacity:.85}
+/* 01 전체 구조 */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.layers{display:grid;gap:4px;font-size:.82rem}
+.layer{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:8px 14px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line)}
+.layer b{font-family:var(--mono);font-size:.76rem;font-weight:600}
+.layer span{color:var(--ink-soft);font-size:.8rem}
+.layer--pay{background:var(--mint-soft);border-color:var(--mint)}
+.layer--pay span{color:var(--ink)}
+.dec{display:grid;gap:18px}
+.dec div{font-size:.86rem;padding-left:14px;border-left:2px solid var(--line-strong)}
+.dec div:nth-child(1){border-left-color:var(--strawberry)}
+.dec div:nth-child(2){border-left-color:var(--mint)}
+.dec div:nth-child(3){border-left-color:var(--butter)}
+.dec div:nth-child(4){border-left-color:var(--lilac)}
+.dec b{display:block;margin-bottom:2px}
+.dec span{color:var(--ink-soft)}
 
-/* ---------- 돈의 흐름 타임라인 ---------- */
-.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
-.timeline::before{content:"";position:absolute;left:10%;right:10%;top:21px;border-top:2px dashed var(--line-strong)}
-.timeline li{position:relative;text-align:center;padding:0 10px}
-.dot{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--surface);display:grid;place-items:center;margin:0 auto 12px;font-family:var(--logo);font-weight:600;position:relative}
-.timeline li:nth-child(1) .dot{background:var(--strawberry-soft)}
-.timeline li:nth-child(2) .dot{background:var(--butter-soft)}
-.timeline li:nth-child(3) .dot{background:var(--mint-soft)}
-.timeline li:nth-child(4) .dot{background:var(--lilac-soft)}
-.timeline li:nth-child(5) .dot{background:var(--strawberry-soft)}
-.timeline h3{font-size:.95rem;margin-bottom:4px}
-.timeline .st{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--paper);border:1px solid var(--line);margin-bottom:6px}
-.timeline p{font-size:.84rem;color:var(--ink-soft);margin:0}
-.note{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.note div{border-radius:var(--r-md);padding:16px 18px;font-size:.9rem;background:var(--surface);border:1px solid var(--line)}
-.note b{display:block;margin-bottom:4px}
+/* 02 결제 흐름 그림 */
+.seq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 18px;font-size:.78rem}
+.seq__title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;margin-bottom:14px}
+.seq__title .pg{font-size:.66rem;font-weight:700;padding:1px 8px;border-radius:999px}
+.seq__grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);row-gap:4px}
+.seq__grid::before{content:"";position:absolute;inset:32px 0 0 0;background:
+  linear-gradient(var(--line-strong),var(--line-strong)) calc(100%/6) 0/1px 100% no-repeat,
+  linear-gradient(var(--line-strong),var(--line-strong)) 50% 0/1px 100% no-repeat,
+  linear-gradient(var(--line-strong),var(--line-strong)) calc(500%/6) 0/1px 100% no-repeat}
+.actor{text-align:center;font-weight:600;font-size:.72rem;padding:4px;border-radius:999px;background:var(--lilac-soft);margin:0 10px 8px;position:relative;z-index:1}
+.msg{position:relative;z-index:1;min-height:28px;display:flex;flex-direction:column;justify-content:flex-end}
+.msg span{display:block;text-align:center;padding:0 0 2px;margin:0 -70px;white-space:nowrap;line-height:1.35;color:var(--ink-soft)}
+.msg i{display:block;height:0;border-top:1.2px solid var(--ink-soft);position:relative;margin:0 0 6px}
+.msg i::after{content:"";position:absolute;top:-4.5px;border:4px solid transparent}
+.msg.r i::after{right:-1px;border-left:6px solid var(--ink-soft);border-right:0}
+.msg.l i::after{left:-1px;border-right:6px solid var(--ink-soft);border-left:0}
+.msg.ret i{border-top-style:dashed;border-top-color:var(--ink-faint)}
+.msg.key span{font-weight:700;color:var(--ink)}
+.msg.key i{border-top-color:var(--ink)}
+.msg.key.r i::after{border-left-color:var(--ink)}
+.msg.key span::before{content:"★ ";color:var(--strawberry)}
+.c12{grid-column:1/3}.c23{grid-column:2/4}.c13{grid-column:1/4}
+.self{grid-column:1/4;justify-self:center;max-width:min(92%,240px);z-index:1;margin:4px 0;padding:6px 10px;border-radius:var(--r-sm);background:var(--butter-soft);text-align:center;line-height:1.45;color:var(--ink)}
+.seq__grid .msg.c12,.seq__grid .msg.c23{margin:0 25%}
+.seq__grid .msg.c13{margin:0 16.6667%}
 
-/* ---------- 계산기 ---------- */
-.try{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
-.panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-xl);padding:24px}
-.panel h3{font-size:1.1rem;margin-bottom:4px}
-.panel > p{font-size:.86rem;color:var(--ink-soft);margin-bottom:18px}
-.items{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
-.items label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;font-size:.92rem}
-.items label:has(input:checked){border-color:var(--ink);background:var(--paper)}
-.items input{accent-color:var(--ink);width:17px;height:17px}
-.items .chip{font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px}
-.chip--s{background:var(--strawberry-soft)}.chip--m{background:var(--mint-soft)}.chip--b{background:var(--butter-soft)}
-.items .price{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
-.field{display:grid;gap:6px;margin-bottom:16px;font-size:.88rem}
-.field__top{display:flex;justify-content:space-between;color:var(--ink-soft)}
-.field__top b{color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--strawberry)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg label{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;cursor:pointer;font-size:.88rem;display:flex;gap:8px;align-items:center}
-.seg label:has(input:checked){border-color:var(--ink);background:var(--paper)}
-.seg input{accent-color:var(--ink)}
-.result{margin-top:18px;border-top:1.5px dashed var(--line-strong);padding-top:16px;font-size:.92rem}
-.result__row{display:flex;justify-content:space-between;padding:3px 0}
-.result__row span:last-child{font-variant-numeric:tabular-nums}
-.result__pay{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:14px 16px;border-radius:var(--r-md);background:var(--paper);border:1px solid var(--line)}
-.result__pay b{font-size:1.35rem;font-variant-numeric:tabular-nums}
-.checks{list-style:none;margin:14px 0 0;padding:0;font-size:.82rem;color:var(--ink-soft);display:grid;gap:4px}
-.checks li::before{content:"✓";display:inline-block;width:1.3em;color:#13795b;font-weight:700}
-.amount-in{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.amount-in input{flex:1;min-width:0;font:inherit;font-size:1.05rem;font-weight:600;padding:9px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
-.amount-in input:focus{outline:2px solid var(--strawberry);outline-offset:1px;border-color:var(--ink)}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.presets button{font:inherit;font-size:.8rem;padding:5px 10px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
-.presets button:hover{background:var(--butter-soft)}
-.tiers{width:100%;border-collapse:collapse;font-size:.84rem}
-.tiers th,.tiers td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.tiers th:first-child,.tiers td:first-child{text-align:left}
-.tiers th{font-weight:600;color:var(--ink-soft);font-size:.78rem}
-.tiers tr.on td{background:var(--butter-soft);font-weight:700}
-.err{color:#c8284f;font-size:.82rem;margin:-6px 0 10px}
-.err:empty{display:none}
+/* 03 데이터 */
+.erd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ent{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;font-size:.76rem}
+.ent h4{margin:0;padding:8px 12px;font-family:var(--mono);font-size:.8rem;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.ent h4 small{font-family:var(--font);font-weight:500;font-size:.72rem;color:var(--ink-soft)}
+.ent ul{list-style:none;margin:0;padding:6px 0 8px}
+.ent li{display:grid;grid-template-columns:26px 1fr auto;gap:6px;padding:2px 12px;font-family:var(--mono)}
+.ent li em{font-style:normal;font-family:var(--font);color:var(--ink-faint);font-size:.7rem}
+.ent li .t{font-size:.58rem;font-weight:700;border-radius:4px;text-align:center;align-self:center;padding:0 2px}
+.t.pk{background:var(--butter)}.t.fk{background:var(--lilac)}.t.uq{background:var(--mint)}
+.ent li.hl{background:var(--strawberry-soft)}
+.ent--member h4{background:var(--lilac-soft)}
+.ent--orders h4,.ent--item h4{background:var(--strawberry-soft)}
+.ent--settle h4,.ent--payout h4{background:var(--mint-soft)}
+.ent--charge h4{background:var(--butter-soft)}
+.rel{margin-top:12px;font-size:.74rem;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:4px 16px}
 
-/* ---------- 역할 ---------- */
-.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.role{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;border-top:5px solid var(--c)}
-.role h3{font-size:1rem;margin-bottom:10px}
-.role ul{margin:0;padding-left:1.1em;font-size:.88rem;color:var(--ink-soft)}
-.role li{margin-bottom:3px}
+/* 04 상태 변화 */
+.sm{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.sm__row{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.sm__row:first-child{border-top:0}
+.sm__row > b{font-size:.84rem}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.76rem}
+.st{font-weight:600;font-size:.74rem;padding:2px 10px;border-radius:999px;background:var(--lilac-soft)}
+.st--end{background:var(--mint-soft);color:var(--mint-ink)}.st--bad{background:var(--strawberry-soft);color:var(--strawberry-ink)}
+.tr{color:var(--ink-faint);display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.66rem}
+.tr::after{content:"→";font-size:.95rem;color:var(--ink-soft)}
+.chain .or{width:1px;height:18px;background:var(--line-strong);margin:0 8px;font-size:0}
 
-/* ---------- 기술 / 구조 ---------- */
-.stack{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
-.box h3{font-size:1rem;margin-bottom:14px}
-.stack-list{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;font-size:.9rem}
-.stack-list dt{color:var(--ink-soft)}
-.stack-list dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
-.pill{font-size:.8rem;padding:2px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
-.arch{display:grid;gap:6px;font-size:.86rem}
-.layer{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper)}
-.layer small{color:var(--ink-soft)}
-.layer--pay{border:1.5px solid var(--ink);background:var(--mint-soft)}
-.arch .down{text-align:center;color:var(--line-strong);line-height:1;font-size:.8rem}
-.arch-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
-.ext{display:grid;gap:6px}
-.ext > span{font-size:.78rem;padding:6px 10px;border-radius:var(--r-sm);border:1px dashed var(--ink-soft);text-align:center;background:#fff}
+/* 05 금액 지키기 */
+.cc{display:grid;gap:12px}
+.cc__item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px}
+.cc__item h4{font-size:1rem;font-weight:700;margin-bottom:6px}
+.cc__item p{font-size:.86rem;color:var(--ink-soft);margin-bottom:10px}
+.cc__item p b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;font-size:.66rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+.badge--m{background:var(--mint-soft);color:var(--mint-ink)}.badge--s{background:var(--strawberry-soft);color:var(--strawberry-ink)}.badge--b{background:var(--butter-soft);color:#8a6a00}.badge--l{background:var(--lilac-soft);color:#5b4fb0}
+.guards{list-style:none;margin:0;padding:0;font-size:.8rem;display:grid;gap:4px;color:var(--ink-soft)}
+.guards li{padding-left:18px;position:relative}
+.guards li::before{content:"✓";position:absolute;left:0;color:var(--mint-ink);font-weight:700}
 
-/* ---------- 트러블슈팅 ---------- */
-.issues{display:grid;gap:12px}
+/* 영상 */
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vcard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#1f1b33;cursor:pointer;overflow:hidden}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.vthumb:hover img{transform:scale(1.03)}
+.vthumb .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(43,39,69,.25)}
+.vthumb .play::after{content:"";position:absolute;left:21px;top:16px;border-left:15px solid var(--strawberry);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.vthumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbody{padding:12px 14px 14px}
+.vhead{display:flex;align-items:center;gap:8px}
+.vno{font-family:var(--mono);font-size:.7rem;color:var(--ink-faint);letter-spacing:.04em}
+.vrole{font-size:.68rem;font-weight:600;padding:1px 8px;border-radius:999px}
+.vrole--all{background:var(--lilac-soft);color:#5b4fb0}.vrole--buy{background:var(--strawberry-soft);color:var(--strawberry-ink)}
+.vrole--cre{background:var(--mint-soft);color:var(--mint-ink)}.vrole--adm{background:var(--butter-soft);color:#8a6a00}
+.vbody h4{margin:6px 0 10px;font-size:.95rem}
+.vlabel{margin:8px 0 4px;font-size:.7rem;font-weight:600;color:var(--ink-faint)}
+.vfeat{display:flex;flex-wrap:wrap;gap:4px}
+.vfeat span{font-size:.74rem;padding:2px 8px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);color:var(--ink-soft)}
+.vflow{font-size:.76rem;line-height:1.7;color:var(--ink-soft)}
+.vflow i{font-style:normal;color:var(--strawberry);margin:0 4px}
+.vpl{font-weight:600;color:var(--strawberry-ink);white-space:nowrap}
+@media (max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* 08 문제 해결 */
+.issues{display:grid;gap:8px}
 .issue{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-.issue summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;gap:14px;align-items:center;font-weight:700}
+.issue summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:.92rem}
 .issue summary::-webkit-details-marker{display:none}
-.issue summary::after{content:"+";margin-left:auto;font-family:var(--logo);font-size:1.3rem;color:var(--ink-soft);transition:transform .2s}
+.issue summary::after{content:"+";margin-left:auto;font-family:var(--logo);font-size:1.15rem;color:var(--ink-faint);transition:transform .2s}
 .issue[open] summary::after{transform:rotate(45deg)}
-.issue summary .q{flex:none;width:28px;height:28px;border-radius:50%;background:var(--strawberry-soft);border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--logo);font-size:.85rem}
-.issue__body{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
-.issue__body div{padding:16px 22px;font-size:.88rem;border-left:1px solid var(--line)}
-.issue__body div:first-child{border-left:0}
-.issue__body b{display:block;font-size:.75rem;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:4px}
-.issue__body div:last-child{background:var(--mint-soft)}
+.issue summary .q{flex:none;font-family:var(--logo);font-size:.72rem;font-weight:600;padding:0 8px;border-radius:999px;background:var(--strawberry-soft);color:var(--strawberry-ink)}
+.issue__body{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.issue__body > div{padding:14px 18px;font-size:.84rem;color:var(--ink-soft);border-left:1px solid var(--line)}
+.issue__body > div:first-child{border-left:0}
+.issue__body b{display:block;font-size:.7rem;font-weight:700;color:var(--ink-faint);margin-bottom:4px}
+.issue__body > div:nth-child(3){background:var(--mint-soft);color:var(--ink)}
+.issue__body > div:nth-child(3) b{color:var(--mint-ink)}
 
-/* ---------- 회고 ---------- */
-.retro{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.retro ul{margin:0;padding-left:1.1em;font-size:.92rem}
-.retro li{margin-bottom:8px}
-.retro li b{display:block}
+/* 09 돌아보며 */
+.learn .box b{display:block;margin-bottom:4px;font-size:.92rem}
+.learn .box p{margin:0;font-size:.84rem;color:var(--ink-soft)}
+.limits{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.limit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:.84rem;border-top:1px solid var(--line)}
+.limit:first-child{border-top:0}
+.limit > div{padding:14px 18px}
+.limit > div + div{border-left:1px dashed var(--line-strong);background:var(--paper)}
+.limit b{display:block;margin-bottom:2px;font-weight:600}
+.limit small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.04em;color:var(--ink-faint);margin-bottom:2px}
+.limit > div + div small{color:var(--mint-ink)}
+.todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.86rem;color:var(--ink-soft)}
+.todo li::before{content:"";display:inline-block;width:11px;height:11px;border:1.5px solid var(--line-strong);border-radius:3px;margin-right:9px;vertical-align:-1px;background:#fff}
+.closing{margin:28px 0 0;padding:14px 18px;border-radius:var(--r-lg);background:var(--butter-soft);font-size:.9rem;text-align:center}
 
-/* ---------- 푸터 (귀여운 포인트: 빼꼼) ---------- */
-footer{margin-top:110px;border-top:1.5px solid var(--ink);background:var(--surface);position:relative}
-.footer__peek{position:absolute;left:50%;top:-31px;width:54px;height:32px;transform:translateX(-50%);overflow:hidden}
-.footer__peek svg{width:54px;height:54px;display:block}
-.footer__in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:30px;padding-bottom:30px;font-size:.86rem;color:var(--ink-soft)}
+
+/* 04 전이: 라벨과 화살표를 한 줄로 분리해서 보여 주기 */
+.tr{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0 2px;font-size:.68rem;color:var(--ink-faint);line-height:1.2}
+.tr::before{content:"";width:10px;height:1px;background:var(--line-strong)}
+.tr::after{content:"→";font-size:.9rem;color:var(--ink-soft)}
+/* 09 지금 / 개선 방향: 라벨과 본문 사이 여백 */
+.limit small{margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.limit b{margin-bottom:6px}
+.limit .muted{display:block}
+/* 03 범례: 실제 분홍 칩 */
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--strawberry-soft);border:1px solid var(--strawberry);vertical-align:-2px;margin-right:5px}
+/* 숫자 카드 보조 설명 */
+.stat .sub2{display:block;font-size:.64rem;color:var(--ink-faint);line-height:1.4}
+/* 설계서 카드 (눌러볼 수 있어서 잉크 테두리) */
+.docs-note{font-size:.82rem;color:var(--ink-faint);margin:-6px 0 14px}
+.docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dcard{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-lg);padding:14px 14px 12px;transition:transform .15s,box-shadow .15s}
+.dcard:hover,.dcard:focus-visible{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--c,var(--lilac));outline:none}
+.dcard__no{font-family:var(--logo);font-size:.7rem;color:var(--ink-faint)}
+.dcard b{font-size:.95rem}
+.dcard span.d{font-size:.78rem;color:var(--ink-soft);flex:1}
+.dcard span.d .dq{display:block;font-style:normal;font-weight:600;color:var(--ink);margin-bottom:2px}
+.dcard i{font-style:normal;font-size:.78rem;font-weight:700;align-self:flex-end}
+
+footer{margin-top:96px;border-top:1px solid var(--line)}
+.footer__in{max-width:var(--wrap);margin:0 auto;padding:22px 24px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:.8rem;color:var(--ink-faint)}
 .footer__in a{color:var(--ink);font-weight:600}
+.footer__in svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 
 /* ---------- 반응형 ---------- */
-@media (max-width:960px){
-  .hero__grid,.try,.stack,.retro,.code{grid-template-columns:1fr}
-  .receipt{max-width:420px;margin:12px auto 0}
-  .cards{grid-template-columns:1fr 1fr}
-  .roles{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:repeat(3,1fr)}
-  .stat:nth-child(4){border-left:0}
-  .stat:nth-child(n+4){border-top:1px solid var(--line)}
-  .flow{grid-template-columns:1fr}
-  .nav{display:none}
-  .lang{margin-left:auto}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px}
+  .folders{max-width:360px}
+  .docs{grid-template-columns:1fr 1fr}
 }
-@media (max-width:640px){
-  .wrap{padding:0 18px}
-  .hero{padding-top:44px}
-  .meta{grid-template-columns:1fr}
-  .cards,.roles,.note{grid-template-columns:1fr}
-  .sec-lede{margin-left:0}
-  .lane{grid-template-columns:1fr}
-  .lane__label{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:8px}
-  .timeline{grid-template-columns:1fr;gap:18px}
-  .timeline::before{left:21px;right:auto;top:10px;bottom:10px;border-top:0;border-left:2px dashed var(--line-strong)}
-  .timeline li{display:grid;grid-template-columns:44px 1fr;gap:0 14px;text-align:left;padding:0}
-  .timeline .dot{margin:0;grid-row:span 3}
-  .timeline .st{justify-self:start}
+@media (max-width:820px){
+  .arch,.grid2,.grid3,.cc__item,.limit{grid-template-columns:1fr}
+  .cc__item{gap:14px}
+  .limit > div + div{border-left:0;border-top:1px dashed var(--line-strong)}
+  .erd{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(3,1fr);row-gap:14px}
+  .stat:nth-child(4){border-left:0;padding-left:0}
   .issue__body{grid-template-columns:1fr}
-  .issue__body div{border-left:0;border-top:1px solid var(--line)}
-  .issue__body div:first-child{border-top:0}
-  .seg{grid-template-columns:1fr}
-  .steps li.arrow{display:none}
-  .lane__label{justify-content:flex-start}
+  .issue__body > div{border-left:0;border-top:1px solid var(--line)}
+  .issue__body > div:first-child{border-top:0}
+  .top-links a{display:none}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{animation:none!important;transition:none!important}
+@media (max-width:560px){
+  .layout,.topbar__in{padding:0 16px}
+  .hero{padding-top:36px}
+  section{padding-top:64px}
+  .erd{grid-template-columns:1fr}
+  .sm__row{grid-template-columns:1fr;gap:6px}
+  .layer{grid-template-columns:1fr;gap:0}
+  .seq{font-size:.7rem;padding:12px 8px}
+  .actor{margin:0 3px 8px;font-size:.64rem}
+  .msg span{white-space:normal;margin:0 -24px;overflow-wrap:anywhere}
+  .logo small{display:none}
+  .docs{grid-template-columns:1fr}
 }
+
+/* ---------- 목차: 왼쪽 사이드 + 상단 '목차' 버튼 (같은 버튼 목록) ---------- */
+.layout{max-width:1200px;display:grid;grid-template-columns:188px minmax(0,1fr);gap:48px}
+.topbar__in,.footer__in{max-width:1200px}
+.side{position:sticky;top:80px;align-self:start;padding:56px 0 24px}
+.side__title{font-size:.7rem;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);margin:0 0 10px 4px}
+.navlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.navlist a{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:.86rem;color:var(--ink-soft);padding:7px 12px 7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s,transform .15s,box-shadow .15s}
+.navlist .no{flex:none;min-width:30px;text-align:center;font-family:var(--logo);font-weight:600;font-size:.68rem;padding:1px 6px;border-radius:999px;background:var(--lilac-soft);color:#5b4fb0}
+.navlist a:hover,.navlist a:focus-visible{border-color:var(--ink);color:var(--ink);outline:none}
+.navlist a.on{border:1.5px solid var(--ink);color:var(--ink);font-weight:700;box-shadow:3px 3px 0 var(--strawberry-soft);transform:translate(-1px,-1px)}
+.navlist a.on .no{background:var(--strawberry-soft);color:var(--strawberry-ink)}
+
+.menu-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8rem;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:3px 12px 3px 10px;cursor:pointer}
+.menu-btn svg{width:14px;height:14px}
+.menu-btn[aria-expanded="true"]{background:var(--ink);color:#fff}
+.topbar{position:sticky}
+.menu{position:absolute;left:0;right:0;top:100%;background:rgba(255,255,255,.98);border-bottom:1px solid var(--line);box-shadow:0 12px 24px -16px rgba(43,39,69,.25)}
+.menu[hidden]{display:none}
+.navlist--grid{max-width:1200px;margin:0 auto;padding:14px 24px 18px;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .side{display:none}
+  .navlist--grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .navlist--grid{grid-template-columns:1fr 1fr;padding:12px 16px 16px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Kobo 로고 마크 (서비스와 같은 얼굴) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="kobo" viewBox="0 0 48 48">
     <rect x="4" y="6" width="40" height="36" rx="14" fill="#ff8db0" stroke="#2b2745" stroke-width="3"/>
@@ -309,611 +386,729 @@ footer{margin-top:110px;border-top:1.5px solid var(--ink);background:var(--surfa
 </svg>
 
 <header class="topbar">
-  <div class="wrap topbar__in">
-    <a href="#top" class="logo" aria-label="Kobo">
-      <svg class="mark" aria-hidden="true"><use href="#kobo"/></svg>Kobo
-    </a>
-    <nav class="nav" aria-label="섹션" data-i18n-aria="navLabel">
-      <a href="#payment" data-i18n="nav1">결제 구조</a>
-      <a href="#safety" data-i18n="nav2">안전장치</a>
-      <a href="#money" data-i18n="nav3">돈의 흐름</a>
-      <a href="#try" data-i18n="nav4">계산해 보기</a>
-      <a href="#features" data-i18n="nav5">기능</a>
-      <a href="#stack" data-i18n="nav6">기술</a>
-      <a href="#issues" data-i18n="nav7">트러블슈팅</a>
-    </nav>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="ko" aria-pressed="true">KO</button>
-      <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+  <div class="topbar__in">
+    <a href="#top" class="logo" aria-label="Kobo"><svg class="mark" aria-hidden="true"><use href="#kobo"/></svg>Kobo<small>Backend Portfolio</small></a>
+    <div class="top-links">
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="tocTitle">목차</span></button>
+            <!-- TODO: 본인 GitHub 주소 -->
+      <a href="https://github.com/YOUR_ID/kobo" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+      </div>
     </div>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <ol class="navlist navlist--grid">
+      <li><a href="#docs"><span class="no">DOC</span><span data-i18n="docsT">설계서</span></a></li>
+      <li><a href="#arch"><span class="no">01</span><span data-i18n="n1">전체 구조</span></a></li>
+      <li><a href="#pay"><span class="no">02</span><span data-i18n="n2">결제 흐름</span></a></li>
+      <li><a href="#data"><span class="no">03</span><span data-i18n="n3">데이터 저장</span></a></li>
+      <li><a href="#state"><span class="no">04</span><span data-i18n="n4">상태 변화</span></a></li>
+      <li><a href="#cc"><span class="no">05</span><span data-i18n="n5">금액 지키기</span></a></li>
+      <li><a href="#sec"><span class="no">06</span><span data-i18n="n6">보안</span></a></li>
+      <li><a href="#i18n"><span class="no">07</span><span data-i18n="n7">한·일 지원</span></a></li>
+      <li><a href="#issues"><span class="no">08</span><span data-i18n="n8">문제 해결</span></a></li>
+      <li><a href="#limits"><span class="no">09</span><span data-i18n="n9">돌아보며</span></a></li>
+    </ol>
   </div>
 </header>
 
-<main id="top">
+<div class="layout" id="top">
+<aside class="side" aria-label="목차" data-i18n-aria="tocLabel">
+  <p class="side__title" data-i18n="tocTitle">목차</p>
+  <ol class="navlist">
+      <li><a href="#top"><span class="no">↑</span><span data-i18n="toTop">처음으로</span></a></li>
+      <li><a href="#docs"><span class="no">DOC</span><span data-i18n="docsT">설계서</span></a></li>
+      <li><a href="#arch"><span class="no">01</span><span data-i18n="n1">전체 구조</span></a></li>
+      <li><a href="#pay"><span class="no">02</span><span data-i18n="n2">결제 흐름</span></a></li>
+      <li><a href="#data"><span class="no">03</span><span data-i18n="n3">데이터 저장</span></a></li>
+      <li><a href="#state"><span class="no">04</span><span data-i18n="n4">상태 변화</span></a></li>
+      <li><a href="#cc"><span class="no">05</span><span data-i18n="n5">금액 지키기</span></a></li>
+      <li><a href="#sec"><span class="no">06</span><span data-i18n="n6">보안</span></a></li>
+      <li><a href="#i18n"><span class="no">07</span><span data-i18n="n7">한·일 지원</span></a></li>
+      <li><a href="#issues"><span class="no">08</span><span data-i18n="n8">문제 해결</span></a></li>
+      <li><a href="#limits"><span class="no">09</span><span data-i18n="n9">돌아보며</span></a></li>
+  </ol>
+</aside>
 
-<!-- =============================== HERO =============================== -->
-<div class="hero">
-  <div class="wrap hero__grid">
+<main>
+
+<!-- =============================== 00 개요 =============================== -->
+<div id="overview">
+  <div class="hero">
     <div>
       <div class="eyebrow">
-        <span class="tag">Backend Portfolio</span>
-        <span class="tag">Spring Boot</span>
-        <span class="tag" data-i18n="tagSolo">개인 프로젝트</span>
+        <span class="tag">Java 21</span><span class="tag">Spring Boot 4</span><span class="tag">MyBatis</span><span class="tag">MySQL</span><span class="tag">Toss Payments</span><span class="tag">Stripe</span>
       </div>
-      <h1><svg class="mark" aria-hidden="true"><use href="#kobo"/></svg>Kobo</h1>
-      <p class="hero__tagline" data-i18n="tagline">크리에이터를 위한 디지털 작품 마켓</p>
-      <p class="hero__lede" data-i18n="lede">캐릭터·배경·의상 같은 디지털 작품을 사고파는 마켓입니다. 한국 사용자는 <span class="hl">토스페이먼츠(원화)</span>, 일본 사용자는 <span class="hl">Stripe(엔화)</span>로 결제하고, 결제 뒤의 구매확정·정산·환불까지 하나의 흐름으로 이어지도록 설계했습니다.</p>
+      <h1 data-i18n="h1"><span class="k">Kobo</span> — 백엔드·결제 정합성 중심으로 설계한 한·일 디지털 작품 마켓</h1>
+      <p class="hero__lede" data-i18n="lede">캐릭터·배경·의상 같은 디지털 작품을 사고팔 수 있는 마켓입니다. 한국 사용자는 <b>토스페이먼츠로 원화</b>, 일본 사용자는 <b>Stripe로 엔화</b> 결제를 합니다. 결제부터 환불, 판매자에게 돈이 전달되기까지 <b>금액이 한 번도 틀리지 않게 만드는 것</b>에 가장 신경 썼습니다.</p>
       <dl class="meta">
-        <div><dt data-i18n="mType">개발 형태</dt><dd data-i18n="mTypeV">개인 (기획 · 백엔드 · 화면)</dd></div>
-        <!-- TODO: 개발 기간을 적어 주세요 -->
-        <div><dt data-i18n="mPeriod">개발 기간</dt><dd data-i18n="mPeriodV">2026.00 – 2026.00</dd></div>
-        <!-- TODO: 본인 GitHub 주소로 바꿔 주세요 -->
-        <div><dt>GitHub</dt><dd><a href="https://github.com/YOUR_ID/kobo" target="_blank" rel="noopener">github.com/YOUR_ID/kobo</a></dd></div>
-        <!-- TODO: 본인 이메일로 바꿔 주세요 -->
-        <div><dt>Email</dt><dd><a href="mailto:you@example.com">you@example.com</a></dd></div>
+        <div><dt data-i18n="mDev">개발자</dt><dd data-i18n="mDevV">유현지</dd></div>
+        <div><dt data-i18n="mPeriod">개발 기간</dt><dd data-i18n="mPeriodV">2026.12.01 ~ 12.18 (약 3주)</dd></div>
+        <div><dt data-i18n="mType">개발 형태</dt><dd data-i18n="mTypeV">개인 개발 (AI 활용: Claude)</dd></div>
+        <div><dt data-i18n="mMail">메일</dt><dd><a href="mailto:hyunji.yoo01@gmail.com">hyunji.yoo01@gmail.com</a></dd></div>
       </dl>
     </div>
-
-    <div class="receipt" aria-label="주문 예시" data-i18n-aria="rcptLabel">
-      <div class="receipt__head"><span>ORDER</span><span>KOBO_1766238000</span></div>
-      <div class="receipt__row"><span data-i18n="rc1">캐릭터 일러스트 세트</span><span>12,000P</span></div>
-      <div class="receipt__row"><span data-i18n="rc2">배경 브러시 팩</span><span>8,000P</span></div>
-      <div class="receipt__row receipt__row--minus"><span data-i18n="rc3">포인트 사용</span><span>−6,000P</span></div>
-      <hr>
-      <div class="receipt__total"><span data-i18n="rcTotal">결제 금액</span><span>14,000<span data-i18n="won">원</span><small>≈ ¥1,400</small></span></div>
-      <div class="receipt__pg">
-        <span class="pg pg--toss">Toss · KRW</span>
-        <span class="pg pg--stripe">Stripe · JPY</span>
-        <span class="pg pg--point">Point</span>
+    <div class="folders" aria-label="코드 폴더 구성" data-i18n-aria="treeLabel">
+      <div class="folders__head"><svg aria-hidden="true"><use href="#kobo"/></svg><b data-i18n="fTitle">코드 폴더 구성</b><span>com.kobo.kobo</span></div>
+      <ul>
+      <li><code>controller/</code><span data-i18n="tC">요청 받기</span><span class="fc">20</span></li>
+      <li><code>service/</code><span data-i18n="tS">처리 규칙</span><span class="fc">26</span></li>
+      <li><code>mapper/</code><span data-i18n="tM">SQL 실행</span><span class="fc">19</span></li>
+      <li><code>dto/</code><span data-i18n="tD">데이터 상자</span><span class="fc">43</span></li>
+      </ul>
+      <div class="folders__pay">
+        <div><code>payment/</code><span data-i18n="tP">결제 회사 연동</span></div>
+        <p><span class="chip">PaymentGateway <small data-i18n="tP1">공통 규칙</small></span><span class="chip chip--toss" data-i18n="tP2">토스 (원화)</span><span class="chip chip--stripe" data-i18n="tP3">Stripe (엔화)</span></p>
       </div>
-      <div class="stamp" aria-hidden="true"><div><svg><use href="#kobo"/></svg>PAID</div></div>
+      <ul>
+      <li><code>config/ · security/</code><span data-i18n="tSec">로그인 · 권한</span><span class="fc"></span></li>
+      <li><code>exception/</code><span data-i18n="tE">오류 처리</span><span class="fc"></span></li>
+      </ul>
+      <p class="folders__note" data-i18n="fNote">controller~dto 숫자는 클래스 수 (payment는 결제 모듈 별도 표기)</p>
     </div>
   </div>
-</div>
 
-<!-- =============================== 숫자 =============================== -->
-<div class="wrap">
   <div class="stats">
-    <div class="stat"><b>2</b><span data-i18n="s1">결제사 (PG)</span></div>
-    <div class="stat"><b>3</b><span data-i18n="s2">결제 경로</span></div>
-    <div class="stat"><b>20</b><span data-i18n="s3">DB 테이블</span></div>
-    <div class="stat"><b>4</b><span data-i18n="s4">사용자 유형</span></div>
+    <div class="stat"><b>2</b><span data-i18n="s1">결제 서비스 연동</span></div>
+    <div class="stat"><b>19</b><span data-i18n="s2">DB 테이블</span></div>
+    <div class="stat"><b>93</b><span data-i18n="s3">기능 URL</span></div>
+    <div class="stat"><b>26</b><span data-i18n="s4">서비스 클래스</span></div>
     <div class="stat"><b>54</b><span data-i18n="s5">화면</span></div>
-    <div class="stat"><b>2</b><span data-i18n="s6">언어 (한·일)</span></div>
+    <div class="stat"><b>4</b><span data-i18n="s6">사용자 유형<small class="sub2">비회원·일반·판매자·관리자</small></span></div>
+  </div>
+
+</div>
+
+
+
+<div>
+
+  <h3 class="sub" id="docs" data-i18n="docsT">설계서</h3>
+  <p class="docs-note" data-i18n="docsN">카드를 누르면 설계서가 열립니다. 설계서 위쪽의 ‘포트폴리오로’ 버튼을 누르면 이 위치로 돌아옵니다.</p>
+  <div class="docs">
+    <a class="dcard" href="docs/requirements.html" style="--c:var(--strawberry)"><span class="dcard__no">DOC 01</span><b data-i18n="dc1">요구사항 정의서</b><span class="d" data-i18n="dc1d"><em class="dq">무엇을 만들었나:</em>사용자별 기능 목록과 결제·정산 규칙</span><i>→</i></a>
+    <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d"><em class="dq">어떻게 움직이나:</em>전체 구조, 페이지별 권한, 처리 순서</span><i>→</i></a>
+    <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d"><em class="dq">무엇을 저장하나:</em>19개 테이블과 각 항목의 뜻</span><i>→</i></a>
+    <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d"><em class="dq">테이블끼리 어떻게 연결되나:</em>핵심 테이블 8개의 연결을 그림으로 정리</span><i>→</i></a>
+  </div>
+
+  <h3 class="sub" data-i18n="demoT">시연 영상</h3>
+  <p class="docs-note"><span data-i18n="demoN">기능별로 9개 영상으로 나눴습니다. 썸네일을 누르면 이 자리에서 재생됩니다.</span> <a class="vpl" href="https://www.youtube.com/playlist?list=PLcXRn7KqmVDI" target="_blank" rel="noopener" data-i18n="demoPl">전체 재생목록 ↗</a></p>
+  <div class="vgrid">
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="J-wGjSMJabo" aria-label="Kobo demo 01 play"><img src="https://i.ytimg.com/vi/J-wGjSMJabo/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 01</span><span class="vrole vrole--all" data-i18n="vr_all">공통</span></div>
+        <h4 data-i18n="v1t">메인·회원가입·마이페이지</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v1f"><span>언어 전환 (쿠키 저장)</span><span>회원가입·로그인 (Spring Security, BCrypt)</span><span>프로필 편집 (이미지 업로드)</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v1l"><span>메인</span><i>→</i><span>언어 전환</span><i>→</i><span>회원가입</span><i>→</i><span>로그인</span><i>→</i><span>마이페이지</span><i>→</i><span>프로필 수정</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="A0w2qEalDDI" aria-label="Kobo demo 02 play"><img src="https://i.ytimg.com/vi/A0w2qEalDDI/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 02</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
+        <h4 data-i18n="v2t">작품 찾기</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v2f"><span>카테고리 필터·정렬</span><span>키워드 검색 (MyBatis 동적 SQL)</span><span>작품 상세·크리에이터 프로필</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v2l"><span>작품 목록</span><i>→</i><span>카테고리·정렬</span><i>→</i><span>검색</span><i>→</i><span>작품 상세</span><i>→</i><span>크리에이터 프로필</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="viP-VBMgCSw" aria-label="Kobo demo 03 play"><img src="https://i.ytimg.com/vi/viP-VBMgCSw/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 03</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
+        <h4 data-i18n="v3t">구매·결제·포인트 충전</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v3f"><span>장바구니</span><span>토스페이먼츠 (원화) · Stripe (엔화)</span><span>서버에서 결제 금액 재검증</span><span>포인트 충전·보너스 적립</span><span>포인트 결제</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v3l"><span>장바구니</span><i>→</i><span>결제</span><i>→</i><span>결제 완료</span><i>→</i><span>포인트 충전</span><i>→</i><span>포인트로 구매</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="a9tJZXv_VOU" aria-label="Kobo demo 04 play"><img src="https://i.ytimg.com/vi/a9tJZXv_VOU/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 04</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
+        <h4 data-i18n="v4t">구매 확정·취소·리뷰</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v4f"><span>첫 다운로드 = 구매 확정</span><span>확정 전 주문 취소 (결제 취소)</span><span>리뷰 작성·수정</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v4l"><span>구매 내역</span><i>→</i><span>다운로드</span><i>→</i><span>구매 확정</span><i>→</i><span>주문 취소</span><i>→</i><span>리뷰 작성</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="5cNXDA8Xd_8" aria-label="Kobo demo 05 play"><img src="https://i.ytimg.com/vi/5cNXDA8Xd_8/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 05</span><span class="vrole vrole--buy" data-i18n="vr_buy">구매자</span></div>
+        <h4 data-i18n="v5t">신고·문의·알림</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v5f"><span>작품 신고</span><span>1:1 문의</span><span>알림 확인·읽음 처리</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v5l"><span>작품 상세</span><i>→</i><span>신고</span><i>→</i><span>문의 작성</span><i>→</i><span>알림 확인</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="Q22g7PUFuO8" aria-label="Kobo demo 06 play"><img src="https://i.ytimg.com/vi/Q22g7PUFuO8/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 06</span><span class="vrole vrole--cre" data-i18n="vr_cre">크리에이터</span></div>
+        <h4 data-i18n="v6t">크리에이터 신청</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v6f"><span>크리에이터 신청서 작성</span><span>신청 상태 표시 (관리자 심사 대기)</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v6l"><span>마이페이지</span><i>→</i><span>크리에이터 신청</span><i>→</i><span>신청서 작성</span><i>→</i><span>심사 대기</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="g3THEDKF-ak" aria-label="Kobo demo 07 play"><img src="https://i.ytimg.com/vi/g3THEDKF-ak/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 07</span><span class="vrole vrole--cre" data-i18n="vr_cre">크리에이터</span></div>
+        <h4 data-i18n="v7t">작품 등록·판매 통계·정산</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v7f"><span>작품 등록 (썸네일·미리보기·판매 파일 업로드)</span><span>작품 수정·비공개</span><span>판매 통계</span><span>수수료 10% 정산</span><span>지급 요청 (최소 1만 원)</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v7l"><span>작품 등록</span><i>→</i><span>작품 수정</span><i>→</i><span>판매 통계</span><i>→</i><span>정산 내역</span><i>→</i><span>지급 요청</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="c2nHSiR1XrA" aria-label="Kobo demo 08 play"><img src="https://i.ytimg.com/vi/c2nHSiR1XrA/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 08</span><span class="vrole vrole--adm" data-i18n="vr_adm">관리자</span></div>
+        <h4 data-i18n="v8t">관리자 기능</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v8f"><span>대시보드</span><span>크리에이터 심사</span><span>회원·작품 관리</span><span>거래·정산 내역</span><span>지급 요청 처리</span><span>신고·리뷰 관리</span><span>문의 답변·공지 관리</span><span>작업 기록</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v8l"><span>대시보드</span><i>→</i><span>크리에이터 심사</span><i>→</i><span>회원·작품</span><i>→</i><span>거래·정산</span><i>→</i><span>지급·신고·리뷰</span><i>→</i><span>문의·공지</span><i>→</i><span>작업 기록</span></div>
+      </div>
+    </article>
+    <article class="vcard">
+      <button type="button" class="vthumb" data-yt="uqK9TuXTpVs" aria-label="Kobo demo 09 play"><img src="https://i.ytimg.com/vi/uqK9TuXTpVs/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+      <div class="vbody">
+        <div class="vhead"><span class="vno">DEMO 09</span><span class="vrole vrole--all" data-i18n="vr_all">공통</span></div>
+        <h4 data-i18n="v9t">회원 탈퇴</h4>
+        <p class="vlabel" data-i18n="vFeat">사용한 기능</p>
+        <div class="vfeat" data-i18n="v9f"><span>회원 탈퇴</span><span>탈퇴한 계정 로그인 차단</span></div>
+        <p class="vlabel" data-i18n="vFlow">흐름</p>
+        <div class="vflow" data-i18n="v9l"><span>마이페이지</span><i>→</i><span>회원 탈퇴</span><i>→</i><span>로그아웃</span><i>→</i><span>다시 로그인 → 실패</span></div>
+      </div>
+    </article>
   </div>
 </div>
 
-<!-- =============================== 영상 =============================== -->
-<section id="demo">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--s">00</span><h2 data-i18n="demoT">시연 영상</h2></div>
-    <p class="sec-lede" data-i18n="demoL">원화 결제 → 엔화 결제 → 포인트 충전 → 관리자 환불 순서로 보여 드릴 예정입니다.</p>
-    <!-- TODO: 영상이 준비되면 아래 div 를 YouTube iframe 으로 바꿔 주세요.
-         <iframe src="https://www.youtube.com/embed/영상ID" title="Kobo demo" style="width:100%;aspect-ratio:16/9;border:0;border-radius:28px" allowfullscreen></iframe> -->
-    <div class="video">
-      <div>
-        <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#kobo"/></svg>
-        <b data-i18n="demoSoon">영상 준비 중이에요</b>
-        <span data-i18n="demoSoon2">곧 채워질 자리입니다</span>
-      </div>
+<!-- =============================== 01 전체 구조 =============================== -->
+<section id="arch">
+  <div class="sec-head"><span class="num num--m">01</span><h2 data-i18n="t1">전체 구조</h2></div>
+  <p class="sec-lede" data-i18n="archL">Spring Boot의 기본적인 구조(화면 → 컨트롤러 → 서비스 → DB)를 따랐고, 결제 회사와 통신하는 코드만 <code>payment</code> 폴더에 따로 모았습니다. 덕분에 주문·환불 코드는 “어느 결제 회사인지” 신경 쓰지 않아도 됩니다.</p>
+  <div class="arch">
+    <div class="layers">
+      <div class="layer"><b>View</b><span data-i18n="l1">화면 (Thymeleaf 54개 + 토스 결제창)</span></div>
+      <div class="layer"><b>Security</b><span data-i18n="l2">로그인 · 페이지별 권한 확인</span></div>
+      <div class="layer"><b>Controller</b><span data-i18n="l3">요청을 받아 알맞은 처리로 연결 (20개)</span></div>
+      <div class="layer"><b>Service</b><span data-i18n="l4">실제 처리 규칙 (26개)</span></div>
+      <div class="layer layer--pay"><b>payment</b><span data-i18n="l5">결제 회사와 통신 (토스 · Stripe)</span></div>
+      <div class="layer"><b>Mapper</b><span data-i18n="l6">SQL 실행 (MyBatis, 19개)</span></div>
+      <div class="layer"><b>MySQL</b><span data-i18n="l7">데이터 저장 (19개 테이블)</span></div>
+    </div>
+    <div class="dec">
+      <div><b data-i18n="d1t">SQL을 직접 쓰는 MyBatis를 고른 이유</b><span data-i18n="d1d">잔액을 빼거나 주문 상태를 바꾸는 부분이 많아서, 실제로 어떤 SQL이 실행되는지 눈으로 확인할 수 있는 쪽이 이해하기 쉬웠습니다.</span></div>
+      <div><b data-i18n="d2t">결제 회사별 코드는 한곳에</b><span data-i18n="d2d">토스와 Stripe는 사용법이 달라서 클래스를 따로 만들고, 둘 다 하는 “결제 취소”만 같은 이름으로 맞췄습니다. 환불 코드는 어느 회사인지 몰라도 됩니다.</span></div>
+      <div><b data-i18n="d3t">포인트 적립 규칙은 한 파일에서만</b><span data-i18n="d3d">적립률을 <code>ChargePolicy</code> 한 곳에서 관리해서, 숫자 하나만 바꾸면 화면의 표와 실제로 지급되는 포인트가 같이 바뀝니다.</span></div>
+      <div><b data-i18n="d4t">비밀번호·결제 키는 GitHub에 올리지 않기</b><span data-i18n="d4d">DB 비밀번호와 결제 키는 환경 변수나 Git에 올라가지 않는 설정 파일에서만 읽습니다.</span></div>
     </div>
   </div>
 </section>
 
-<!-- =============================== 01 결제 구조 =============================== -->
-<section id="payment">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--m">01</span><h2 data-i18n="payT">결제 구조 한눈에 보기</h2></div>
-    <p class="sec-lede" data-i18n="payL">주문서 한 장에서 결제 금액과 지역에 따라 세 갈래로 나뉘고, 어느 길로 가든 마지막에는 같은 주문 저장 로직으로 모입니다. 결제 완료 화면이 아니라 <b>서버가 PG에 직접 확인한 결과</b>만 주문으로 인정합니다.</p>
+<!-- =============================== 02 결제 흐름 =============================== -->
+<section id="pay">
+  <div class="sec-head"><span class="num num--s">02</span><h2 data-i18n="t2">결제는 이렇게 흘러가요</h2></div>
+  <p class="sec-lede" data-i18n="payL">토스와 Stripe는 결제 방식이 조금 다릅니다. 토스는 결제창에서 돌아온 뒤 우리 서버가 <b>“이 결제를 승인해 주세요”</b>라고 한 번 더 요청하고, Stripe는 서버가 <b>결제 페이지를 먼저 만들고</b>, 돌아온 뒤 결제 내역을 조회해서 확인합니다. ★은 금액이 맞는지 확인하는 곳입니다.</p>
 
-    <div class="flow">
-      <div class="flow__start">
-        <h3 data-i18n="fStart">주문서 (Checkout)</h3>
-        <p data-i18n="fStartD">상품 금액 합계 − 사용 포인트 = 결제 금액. 지역(KR/JP)을 고릅니다.</p>
-      </div>
-      <div class="lanes">
-        <div class="lane lane--toss">
-          <div class="lane__label">Toss Payments<small data-i18n="lToss">한국 · 원화</small></div>
-          <ol class="steps">
-            <li data-i18n="t1">SDK v2 결제창</li><li class="arrow">→</li>
-            <li data-i18n="t2">successUrl 복귀</li><li class="arrow">→</li>
-            <li class="key" data-i18n="t3">서버 금액 재계산</li><li class="arrow">→</li>
-            <li class="key" data-i18n="t4">Confirm API 승인</li>
-          </ol>
-        </div>
-        <div class="lane lane--stripe">
-          <div class="lane__label">Stripe<small data-i18n="lStripe">일본 · 엔화</small></div>
-          <ol class="steps">
-            <li class="key" data-i18n="p1">서버에서 세션 생성</li><li class="arrow">→</li>
-            <li data-i18n="p2">Stripe 결제 페이지</li><li class="arrow">→</li>
-            <li class="key" data-i18n="p3">세션 조회·검증</li><li class="arrow">→</li>
-            <li data-i18n="p4">PaymentIntent 보관</li>
-          </ol>
-        </div>
-        <div class="lane lane--point">
-          <div class="lane__label" data-i18n="lPoint">포인트 전액<small>0원</small></div>
-          <ol class="steps">
-            <li data-i18n="q1">잔액·한도 확인</li><li class="arrow">→</li>
-            <li class="key" data-i18n="q2">PG 호출 없이 주문</li><li class="arrow">→</li>
-            <li data-i18n="q3">거래키 POINT_ONLY_*</li>
-          </ol>
-        </div>
-      </div>
-      <div class="flow__end">
-        <h3 data-i18n="fEnd">한 트랜잭션으로 주문 저장</h3>
-        <p data-i18n="fEndD">주문 · 주문 상품 저장 → 포인트 차감 → 장바구니 정리 → 크리에이터에게 판매 알림</p>
+  <div class="grid2">
+    <div class="seq">
+      <div class="seq__title" data-i18n="tossT">토스페이먼츠 <span class="pg" style="background:var(--mint-soft)">원화</span></div>
+      <div class="seq__grid">
+        <div class="actor" data-i18n="acB">브라우저</div><div class="actor" data-i18n="acK">Kobo 서버</div><div class="actor" data-i18n="acT">토스</div>
+        <div class="msg r c12"><span data-i18n="ta1">주문서 열기</span><i></i></div>
+        <div class="msg ret l c12"><span data-i18n="ta2">주문번호 발급</span><i></i></div>
+        <div class="msg r c13"><span data-i18n="ta3">결제창 열기</span><i></i></div>
+        <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
+        <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
+        <div class="self" data-i18n="ta6">★ DB 가격으로 금액 다시 계산<br>→ 결제 금액과 같은지 비교</div>
+        <div class="msg r c23 key"><span data-i18n="ta7">결제 승인 요청</span><i></i></div>
+        <div class="msg ret l c23"><span data-i18n="ta7r">승인 완료</span><i></i></div>
+        <div class="self" data-i18n="ta8">주문 저장 · 포인트 차감<br>· 장바구니 비우기</div>
       </div>
     </div>
 
-    <div class="code">
-      <figure>
-<pre><span class="c">// 결제사가 달라도 '취소'는 같은 모양으로</span>
-<span class="k">public interface</span> PaymentGateway {
-    String getProviderCode(); <span class="c">// "TOSS" | "STRIPE"</span>
+    <div class="seq">
+      <div class="seq__title">Stripe <span class="pg" style="background:var(--lilac-soft)" data-i18n="jpy">엔화</span></div>
+      <div class="seq__grid">
+        <div class="actor" data-i18n="acB">브라우저</div><div class="actor" data-i18n="acK">Kobo 서버</div><div class="actor">Stripe</div>
+        <div class="msg r c12"><span data-i18n="sb1">엔화 결제 시작</span><i></i></div>
+        <div class="self" data-i18n="sa1">금액 다시 계산 → 고정 비율 환산<br>(검증용 기준 10원 = 1엔, 최소 50엔)</div>
+        <div class="msg r c23"><span data-i18n="sa2">결제 페이지 만들기</span><i></i></div>
+        <div class="msg ret l c23"><span data-i18n="sb2">페이지 주소</span><i></i></div>
+        <div class="msg ret l c12"><span data-i18n="sb3">결제 페이지로 이동</span><i></i></div>
+        <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
+        <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
+        <div class="msg r c23 key"><span data-i18n="sa3">결제 내역 조회</span><i></i></div>
+        <div class="self" data-i18n="sa4">★ 결제가 됐는지<br>★ 주문번호가 같은지<br>★ 엔화 금액이 맞는지</div>
+        <div class="self" data-i18n="sa5">환불에 쓸 결제 번호(pi_…)와<br>함께 주문 저장</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub" data-i18n="gwT">결제 회사가 달라도 같은 방법으로 취소하기</h3>
+  <div class="grid2">
+    <figure>
+      <div class="file"><span>payment/PaymentGateway.java · excerpt</span><span>+ RefundService</span></div>
+<pre><span class="k">public interface</span> PaymentGateway {
+    String getProviderCode();   <span class="c">// "TOSS" 또는 "STRIPE"</span>
     <span class="k">void</span> cancelPayment(String txKey, String reason);
-}</pre>
-        <figcaption data-i18n="cap1">Toss·Stripe 구현체가 같은 인터페이스를 따릅니다.</figcaption>
-      </figure>
-      <figure>
-<pre><span class="c">// 거래 키만 보고 어느 PG로 환불할지 판별</span>
-<span class="k">if</span> (txKey.startsWith(<span class="s">"pi_"</span>)) {
-    stripe.cancelPayment(txKey, reason);
+}
+
+<span class="c">// 결제 번호가 pi_ 로 시작하면 Stripe, 아니면 토스</span>
+<span class="k">if</span> (txKey != <span class="k">null</span> &amp;&amp; txKey.startsWith(<span class="s">"pi_"</span>)) {
+    stripePaymentGateway.cancelPayment(txKey, reason);
 } <span class="k">else</span> {
-    toss.cancelPayment(txKey, reason);
+    tossPaymentGateway.cancelPayment(txKey, reason);
 }</pre>
-        <figcaption data-i18n="cap2">구매자 취소와 관리자 환불이 같은 기준을 씁니다.</figcaption>
-      </figure>
+      <figcaption data-i18n="cap1">취소 방법을 같은 이름으로 맞춰 두어서, 환불 코드는 결제 번호만 보고 알맞은 회사에 취소를 요청합니다.</figcaption>
+    </figure>
+    <figure>
+      <div class="file"><span>payment/StripePaymentGateway.java · excerpt</span></div>
+<pre><span class="k">private static final int</span> KRW_PER_JPY = 10;   <span class="c">// 10원 = 1엔</span>
+
+<span class="k">public long</span> convertKrwToJpy(<span class="k">int</span> krw) {
+    <span class="c">// 엔화는 소수점이 없고, Stripe는 50엔 미만 결제가 안 돼요</span>
+    <span class="k">long</span> jpy = Math.round((<span class="k">double</span>) krw / KRW_PER_JPY);
+    <span class="k">return</span> Math.max(50L, jpy);
+}
+
+<span class="c">// 돌아온 뒤: 결제됐는지 · 주문번호 · 엔화 금액 확인</span>
+Session s = Session.retrieve(sessionId);
+check(<span class="s">"paid"</span>.equalsIgnoreCase(s.getPaymentStatus()));
+check(uid.equals(s.getClientReferenceId()));
+check(s.getAmountTotal() == convertKrwToJpy(krw));
+<span class="k">return</span> s.getPaymentIntent();   <span class="c">// 환불할 때 쓸 번호</span></pre>
+      <figcaption data-i18n="cap2">원화를 엔화로 바꿀 때 Stripe의 규칙(소수점 없음, 최소 50엔)을 지키도록 했습니다.</figcaption>
+    </figure>
+  </div>
+  <p class="muted" style="font-size:.86rem;margin-top:14px" data-i18n="pointOnly">포인트로 전액 결제하면(결제 금액 0원) 결제 회사를 거치지 않고 바로 주문을 저장합니다. 포인트 충전도 위의 결제 코드를 그대로 다시 사용합니다.</p>
+</section>
+
+<!-- =============================== 03 데이터 저장 =============================== -->
+<section id="data">
+  <div class="sec-head"><span class="num num--b">03</span><h2 data-i18n="t3">돈과 관련된 데이터는 이렇게 저장해요</h2></div>
+  <p class="sec-lede" data-i18n="dataL">19개 테이블 중 돈과 관련된 6개입니다. 회원의 포인트와 정산 잔액은 <code>member</code> 테이블에 두고, 잔액이 바뀔 때마다 <b>왜 바뀌었는지(주문·정산·충전·지급 요청)</b> 기록이 꼭 남도록 했습니다.</p>
+  <div class="erd">
+    <div class="ent ent--member"><h4>member <small data-i18n="eMember">회원</small></h4><ul>
+      <li><span class="t pk">PK</span>member_id<em></em></li>
+      <li>&nbsp;<span>role</span><em data-i18n="eRole">일반·판매자·관리자</em></li>
+      <li class="hl">&nbsp;<span>point_balance</span><em data-i18n="ePoint">보유 포인트</em></li>
+      <li class="hl">&nbsp;<span>creator_balance</span><em data-i18n="eBal">정산 잔액</em></li>
+      <li>&nbsp;<span>status</span><em data-i18n="eStatus">정상·정지·탈퇴</em></li></ul></div>
+    <div class="ent ent--orders"><h4>orders <small data-i18n="eOrders">주문</small></h4><ul>
+      <li><span class="t pk">PK</span>order_id<em></em></li>
+      <li><span class="t fk">FK</span>buyer_id<em data-i18n="eBuyer">구매자</em></li>
+      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">주문 고유키</em></li>
+      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">PG 거래 ID</em></li>
+      <li>&nbsp;<span>total / used_point / pay</span><em data-i18n="eAmt">합계·포인트·결제액</em></li>
+      <li>&nbsp;<span>order_status</span><em data-i18n="eOst">결제 완료·취소</em></li></ul></div>
+    <div class="ent ent--item"><h4>order_item <small data-i18n="eItem">주문 상품</small></h4><ul>
+      <li><span class="t pk">PK</span>order_item_id<em></em></li>
+      <li><span class="t fk">FK</span>order_id<em data-i18n="eOrd">어느 주문</em></li>
+      <li><span class="t fk">FK</span>product_id<em data-i18n="ePrd">어떤 작품</em></li>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>order_price</span><em data-i18n="ePrice">살 때 가격</em></li>
+      <li class="hl">&nbsp;<span>item_status</span><em data-i18n="eIst">결제·확정·취소</em></li></ul></div>
+    <div class="ent ent--settle"><h4>settlement <small data-i18n="eSettle">정산</small></h4><ul>
+      <li><span class="t pk">PK</span>settlement_id<em></em></li>
+      <li><span class="t uq">UQ</span>order_item_id<em data-i18n="eOne">상품 1개당 1번</em></li>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>gross / fee / net</span><em data-i18n="eFee">판매가·수수료·받을 돈</em></li>
+      <li class="hl">&nbsp;<span>reversed_at</span><em data-i18n="eRev">환불 시 기록</em></li></ul></div>
+    <div class="ent ent--payout"><h4>payout_request <small data-i18n="ePayout">지급 요청</small></h4><ul>
+      <li><span class="t pk">PK</span>payout_id<em></em></li>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>amount</span><em data-i18n="eReq">요청 금액</em></li>
+      <li class="hl">&nbsp;<span>status</span><em data-i18n="ePst">요청·지급·반려</em></li>
+      <li>&nbsp;<span>processed_by</span><em data-i18n="eAdm">처리한 관리자</em></li></ul></div>
+    <div class="ent ent--charge"><h4>point_charge <small data-i18n="eCharge">포인트 충전</small></h4><ul>
+      <li><span class="t pk">PK</span>charge_id<em></em></li>
+      <li>&nbsp;<span>member_id</span><em data-i18n="eWho">누가 충전</em></li>
+      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eIdem">중복 충전 방지</em></li>
+      <li>&nbsp;<span>pay_amount</span><em data-i18n="ePay">결제 금액</em></li>
+      <li>&nbsp;<span>base / bonus_point</span><em data-i18n="eBonus">기본·적립 포인트</em></li></ul></div>
+  </div>
+  <div class="rel" data-i18n="relLine"><span>PK = 고유 번호</span><span>FK = 다른 테이블과 연결</span><span>UQ = 같은 값 중복 불가</span><span><i class="swatch"></i>강조 표시 = 잔액·상태 컬럼</span></div>
+  <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="dataMore">나머지 13개는 작품, 장바구니, 리뷰, 신고, 문의, 공지, 알림, 팔로우 같은 테이블입니다. 전체는 데이터베이스 설계서와 ERD에 있습니다.</p>
+</section>
+
+<!-- =============================== 04 상태 변화 =============================== -->
+<section id="state">
+  <div class="sec-head"><span class="num num--l">04</span><h2 data-i18n="t4">주문 상태는 이렇게 바뀌어요</h2></div>
+  <p class="sec-lede" data-i18n="stateL">상태는 정해진 순서로만 바뀌게 했습니다. 예를 들어 ‘결제 완료’인 주문만 ‘취소’로 바꿀 수 있어서, 같은 주문이 두 번 취소되거나 이미 취소된 주문이 다시 확정되는 일이 없습니다.</p>
+  <div class="sm">
+    <div class="sm__row"><b data-i18n="smItem">주문 상품</b>
+      <div class="chain"><span class="st" data-i18n="stPaid">결제 완료</span><span class="tr" data-i18n="tr1">처음 다운로드</span><span class="st st--end" data-i18n="stConf">구매 확정</span><span class="or">|</span><span class="st" data-i18n="stPaid">결제 완료</span><span class="tr" data-i18n="tr2">구매자가 취소</span><span class="st st--bad" data-i18n="stCan">취소</span><span class="or">|</span><span class="st" data-i18n="stConf">구매 확정</span><span class="tr" data-i18n="tr3">관리자가 환불</span><span class="st st--bad" data-i18n="stCan">취소</span></div></div>
+    <div class="sm__row"><b data-i18n="smSettle">정산</b>
+      <div class="chain"><span class="st">—</span><span class="tr" data-i18n="tr4">구매 확정되면</span><span class="st st--end" data-i18n="stSet">정산됨</span><span class="tr" data-i18n="tr5">관리자가 환불</span><span class="st st--bad" data-i18n="stRev">정산 회수</span></div></div>
+    <div class="sm__row"><b data-i18n="smPay">지급 요청</b>
+      <div class="chain"><span class="st" data-i18n="stReq">요청</span><span class="tr" data-i18n="tr6">입금 완료</span><span class="st st--end" data-i18n="stDone">지급 완료</span><span class="or">|</span><span class="st" data-i18n="stReq">요청</span><span class="tr" data-i18n="tr7">반려 + 잔액 돌려주기</span><span class="st st--bad" data-i18n="stRej">반려</span></div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="box" style="font-size:.86rem"><b data-i18n="n1t">구매자 취소와 관리자 환불은 다르게</b><br><span class="muted" data-i18n="n1d">구매자는 다운로드하기 전까지만 취소할 수 있습니다. 관리자는 다운로드한 뒤에도 환불할 수 있고, 그때는 판매자에게 이미 쌓인 정산금도 다시 가져옵니다.</span></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="n2t">판매자에게 돈이 가는 과정</b><br><span class="muted" data-i18n="n2d">구매가 확정되면 판매 금액에서 수수료 10%를 뺀 금액이 판매자 잔액에 쌓입니다. 판매자는 1만 원 이상부터 지급을 요청할 수 있고, 요청하는 순간 그 금액을 잔액에서 먼저 빼 둡니다.</span></div>
+  </div>
+</section>
+
+<!-- =============================== 05 금액 지키기 =============================== -->
+<section id="cc">
+  <div class="sec-head"><span class="num num--s">05</span><h2 data-i18n="t5">금액이 틀리지 않게 한 4가지 장치</h2></div>
+  <p class="sec-lede" data-i18n="ccL">결제 기능은 평소에는 잘 돼도, <b>새로고침하거나 버튼을 두 번 누르거나 결제 회사 응답이 실패할 때</b> 문제가 생기기 쉽습니다. 이런 상황마다 어떻게 막았는지 정리했습니다.</p>
+  <div class="cc">
+    <div class="cc__item">
+      <div><span class="badge badge--m" data-i18n="b1">두 번 처리 방지</span><h4 data-i18n="c1t">결제 완료 화면을 새로고침하면?</h4>
+        <p data-i18n="c1d">같은 결제로 포인트가 두 번 들어갈 수 있습니다. 그래서 세 겹으로 막았습니다.</p>
+        <ul class="guards"><li data-i18n="c1g1">처리하기 전에 이미 처리한 결제인지 먼저 확인</li><li data-i18n="c1g2">DB에서도 같은 주문번호는 두 번 저장되지 않게 설정</li><li data-i18n="c1g3">거의 동시에 두 번 들어와도 두 번째는 지급하지 않음</li><li data-i18n="c1g4">다른 계정의 주문번호로 요청하면 차단</li></ul></div>
+      <figure><div class="file"><span>service/PointChargeService.java · excerpt</span></div>
+<pre><span class="k">try</span> {
+    <span class="c">// 같은 주문번호는 저장 불가</span>
+    pointMapper.insertCharge(charge);
+} <span class="k">catch</span> (DuplicateKeyException e) {
+    <span class="c">// 이미 처리된 결제 → 포인트를 또 주지 않음</span>
+    <span class="k">return</span> sameMemberOrFail(
+        pointMapper.findChargeByMerchantUid(uid), memberId);
+}
+pointMapper.addPoint(memberId, charge.getTotalPoint());</pre></figure>
+    </div>
+
+    <div class="cc__item">
+      <div><span class="badge badge--s" data-i18n="b2">처리 순서</span><h4 data-i18n="c2t">환불하다가 중간에 오류가 나면?</h4>
+        <p data-i18n="c2d">결제 회사에 보낸 취소 요청은 되돌릴 수 없습니다. 그래서 DB 작업을 먼저 다 끝내고, 결제 회사 취소는 <b>맨 마지막</b>에 요청합니다. 중간에 실패하면 DB 작업은 전부 원래대로 돌아갑니다(롤백).</p>
+        <ul class="guards"><li data-i18n="c2g1">환불 중인 주문은 다른 요청이 건드리지 못하게 잠금</li><li data-i18n="c2g2">‘결제 완료’인 주문만 ‘취소’로 변경</li><li data-i18n="c2g3">정산금 회수 · 포인트 돌려주기 · 기록 · 알림</li><li data-i18n="c2g4">마지막에 결제 회사에 취소 요청</li></ul></div>
+      <figure><div class="file"><span>service/RefundService.java · excerpt</span><span>@Transactional</span></div>
+<pre><span class="c">// 1. 주문을 잠그고, '결제 완료'일 때만 취소로 변경</span>
+OrderCancelDTO o = orderMapper.selectOrderForAdminCancel(id);
+<span class="k">if</span> (orderMapper.updateOrderStatusToCanceled(id) == 0)
+    <span class="k">throw new</span> AdminOpException(<span class="s">"ad.err.notRefundable"</span>);
+
+<span class="c">// 2. 정산금 회수 · 포인트 돌려주기 · 기록</span>
+<span class="k">for</span> (SettlementDTO s : activeSettlements) {
+    <span class="k">if</span> (settlementMapper.markSettlementReversed(s.getId()) == 1)
+        settlementMapper.subtractCreatorBalance(...);
+}
+orderMapper.refundMemberPoint(...);
+auditService.log(adminId, <span class="s">"ORDER_REFUND"</span>, ...);
+
+<span class="c">// 3. 결제 회사 취소는 항상 마지막</span>
+<span class="h">callGateway(o.getImpUid(), reason);</span></pre></figure>
+    </div>
+
+    <div class="cc__item">
+      <div><span class="badge badge--b" data-i18n="b3">동시 요청</span><h4 data-i18n="c3t">잔액보다 많이 지급을 요청하면?</h4>
+        <p data-i18n="c3d">‘잔액 확인’과 ‘잔액 빼기’를 따로 하면, 그 사이에 다른 요청이 끼어들 수 있습니다. 그래서 SQL 한 문장으로 <b>“잔액이 충분할 때만 빼기”</b>를 하도록 했습니다.</p>
+        <ul class="guards"><li data-i18n="c3g1">잔액이 부족하면 아무것도 바뀌지 않고 오류</li><li data-i18n="c3g2">관리자 처리도 ‘요청’ 상태일 때만 가능</li><li data-i18n="c3g3">관리자 두 명이 동시에 눌러도 한 번만 반영</li></ul></div>
+      <figure><div class="file"><span>mapper/PayoutMapper.xml · excerpt</span></div>
+<pre><span class="c">-- 잔액이 충분할 때만 빼기 (부족하면 0건 → 오류)</span>
+<span class="k">UPDATE</span> member
+   <span class="k">SET</span> creator_balance = creator_balance - #{amount}
+ <span class="k">WHERE</span> member_id = #{sellerId}
+   <span class="h"><span class="k">AND</span> creator_balance &gt;= #{amount}</span>;
+
+<span class="c">-- '요청' 상태일 때만 처리 (두 번째 클릭은 0건)</span>
+<span class="k">UPDATE</span> payout_request
+   <span class="k">SET</span> status = #{status}, processed_at = NOW(), ...
+ <span class="k">WHERE</span> payout_id = #{payoutId}
+   <span class="h"><span class="k">AND</span> status = <span class="s">'REQUESTED'</span></span>;</pre></figure>
+    </div>
+
+    <div class="cc__item">
+      <div><span class="badge badge--l" data-i18n="b4">결제 금액 재검증</span><h4 data-i18n="c4t">화면에서 금액을 바꿔서 보내면?</h4>
+        <p data-i18n="c4d">브라우저에서 보낸 금액은 누구나 바꿀 수 있습니다. 그래서 서버가 <b>DB에 있는 가격으로 다시 계산</b>하고, 그 값과 다르면 결제를 진행하지 않습니다.</p>
+        <ul class="guards"><li data-i18n="c4g1">DB 가격으로 합계 다시 계산 · 판매 중이 아닌 작품은 거부</li><li data-i18n="c4g2">내 작품 · 이미 산 작품은 구매 불가</li><li data-i18n="c4g3">사용 포인트는 가진 포인트와 상품 합계 이하</li><li data-i18n="c4g4">충전은 1,000원 단위, 1,000~500,000원</li></ul></div>
+      <figure><div class="file"><span>service/OrderService.java · excerpt</span></div>
+<pre><span class="c">// DB 가격으로 합계를 다시 계산</span>
+<span class="k">int</span> total = items.stream()
+        .mapToInt(CheckoutItemDTO::getPrice).sum();
+validatePoint(buyerId, total, usedPoint);
+
+<span class="c">// 화면에서 온 금액과 다르면 중단</span>
+<span class="k">int</span> expected = total - usedPoint;
+<span class="k">if</span> (!Objects.equals(expected, amount)) {
+    <span class="k">throw new</span> IllegalArgumentException(
+            <span class="s">"결제 금액이 일치하지 않습니다."</span>);
+}
+<span class="k">if</span> (expected &gt; 0) {
+    tossPaymentGateway.confirmPayment(
+            paymentKey, merchantUid, expected);
+}</pre></figure>
     </div>
   </div>
 </section>
 
-<!-- =============================== 02 안전장치 =============================== -->
-<section id="safety">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--b">02</span><h2 data-i18n="safeT">결제에 넣은 여섯 가지 안전장치</h2></div>
-    <p class="sec-lede" data-i18n="safeL">돈이 오가는 기능이라 “정상적으로 결제되는 것”보다 “이상한 요청이 와도 틀리지 않는 것”에 더 많은 시간을 썼습니다.</p>
-    <div class="cards">
-      <article class="card">
-        <div class="card__icon" style="background:var(--strawberry-soft)">🔍</div>
-        <h3 data-i18n="c1t">화면의 금액을 믿지 않습니다</h3>
-        <p data-i18n="c1d">서버가 DB에서 상품 가격을 다시 합산하고 포인트 잔액을 확인한 뒤, PG가 승인할 금액과 비교합니다. Stripe는 세션의 엔화 합계와 주문번호까지 대조합니다.</p>
-        <span class="where">OrderService · verifyAndGetPaymentIntentId</span>
-      </article>
-      <article class="card">
-        <div class="card__icon" style="background:var(--mint-soft)">🔁</div>
-        <h3 data-i18n="c2t">새로고침해도 한 번만 지급</h3>
-        <p data-i18n="c2d">포인트 충전은 주문번호(merchant_uid)에 UNIQUE를 걸고 처리 전에 먼저 조회합니다. 거의 동시에 두 번 들어와도 중복 키 예외를 잡아 먼저 처리된 결과를 돌려줍니다.</p>
-        <span class="where">PointChargeService · credit()</span>
-      </article>
-      <article class="card">
-        <div class="card__icon" style="background:var(--butter-soft)">↩️</div>
-        <h3 data-i18n="c3t">환불은 PG 호출을 맨 마지막에</h3>
-        <p data-i18n="c3d">주문 행을 잠그고 DB 작업(정산 회수·포인트 복구·기록)을 끝낸 뒤 PG 취소를 부릅니다. PG가 실패하면 전부 롤백되어 “돈은 그대로인데 주문만 취소된” 상태가 생기지 않습니다.</p>
-        <span class="where">RefundService · refundByAdmin()</span>
-      </article>
-      <article class="card">
-        <div class="card__icon" style="background:var(--lilac-soft)">🧩</div>
-        <h3 data-i18n="c4t">PG를 몰라도 되는 환불</h3>
-        <p data-i18n="c4d">취소 기능을 인터페이스로 묶고 거래 키 접두사로 결제사를 판별합니다. 결제사가 늘어나도 환불 로직은 그대로 둘 수 있습니다.</p>
-        <span class="where">payment/PaymentGateway</span>
-      </article>
-      <article class="card">
-        <div class="card__icon" style="background:var(--strawberry-soft)">¥</div>
-        <h3 data-i18n="c5t">엔화는 소수점이 없는 통화</h3>
-        <p data-i18n="c5d">10원 = 1엔 고정 환율로 바꾼 뒤 정수 그대로 Stripe에 넘기고, JPY 최소 결제 금액(50엔)보다 작으면 올려 맞춥니다. 상품 설명에는 원화 원금도 함께 남깁니다.</p>
-        <span class="where">StripePaymentGateway · convertKrwToJpy()</span>
-      </article>
-      <article class="card">
-        <div class="card__icon" style="background:var(--mint-soft)">📐</div>
-        <h3 data-i18n="c6t">정책은 한 곳에만</h3>
-        <p data-i18n="c6d">충전 적립률(1~10%)과 금액 범위는 한 클래스에만 둡니다. 화면의 표·버튼·실제 지급이 같은 값을 쓰고, 화면 계산은 미리보기일 뿐 지급액은 서버가 다시 계산합니다.</p>
-        <span class="where">ChargePolicy</span>
-      </article>
-    </div>
+<!-- =============================== 06 보안 =============================== -->
+<section id="sec">
+  <div class="sec-head"><span class="num num--m">06</span><h2 data-i18n="t6">보안</h2></div>
+  <p class="sec-lede" data-i18n="secL">“필요한 사람에게, 필요한 것만 보이게”를 기준으로 만들었습니다.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th data-i18n="thA">항목</th><th data-i18n="thB">어떻게 했나</th></tr></thead>
+    <tbody>
+      <tr><td data-i18n="sa">페이지 접근 권한</td><td data-i18n="sad">크리에이터 페이지는 크리에이터만, 관리자 페이지는 관리자만 들어갈 수 있습니다. 판매 파일이 있는 폴더는 누구에게도 공개하지 않습니다.</td></tr>
+      <tr><td data-i18n="sb">파일 다운로드</td><td data-i18n="sbd">판매 파일은 주소로 바로 열 수 없고, 서버가 “이 사람이 산 작품인지” 확인한 뒤에만 내려 줍니다.</td></tr>
+      <tr><td data-i18n="sc">이미지 업로드</td><td data-i18n="scd">5MB까지 올릴 수 있습니다. 파일 이름(.jpg 등)만 믿지 않고 파일 내용을 직접 확인해서 진짜 이미지인지 검사하고, 저장할 때는 겹치지 않는 새 이름을 붙입니다.</td></tr>
+      <tr><td data-i18n="sd">비밀번호 재설정</td><td data-i18n="sdd">메일로 1회용 링크를 보냅니다. DB에는 링크 값을 그대로 두지 않고 변환한 값(해시)만 저장하며, 시간이 지나거나 한 번 쓰면 다시 쓸 수 없습니다.</td></tr>
+      <tr><td data-i18n="se">정지된 회원</td><td data-i18n="sed">로그인해 있는 동안에도 요청마다 회원 상태를 확인해서, 관리자가 정지하면 바로 로그아웃됩니다.</td></tr>
+      <tr><td data-i18n="sf">관리자 작업 기록</td><td data-i18n="sfd">환불·지급·정지 같은 작업은 누가, 무엇을, 왜 했는지 기록으로 남깁니다. 환불할 때는 사유를 꼭 적어야 합니다.</td></tr>
+      <tr><td data-i18n="sg">비밀번호·키 관리</td><td data-i18n="sgd">회원 비밀번호는 암호화(BCrypt)해서 저장하고, DB 비밀번호와 결제 키는 GitHub에 올라가지 않는 곳에 둡니다.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- =============================== 07 한·일 지원 =============================== -->
+<section id="i18n">
+  <div class="sec-head"><span class="num num--b">07</span><h2 data-i18n="t7">한국어 · 일본어 지원</h2></div>
+  <p class="sec-lede" data-i18n="i18nL">한국은 원화, 일본은 엔화로 결제하기 때문에 화면도 두 언어로 만들었습니다. 오른쪽 위 버튼으로 언제든 바꿀 수 있습니다.</p>
+  <div class="grid3">
+    <div class="box" style="font-size:.86rem"><b data-i18n="i1t">번역 문구는 한 파일에서</b><p class="muted" style="margin:4px 0 0" data-i18n="i1d">여러 화면에 흩어져 있던 번역 문구(약 780개)를 <code>kobo-i18n.js</code> 한 파일로 모았습니다. 금액이 들어가는 문장은 언어마다 어순이 달라서 <code>{amount}</code> 같은 빈칸을 두고 채웁니다.</p></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="i2t">서버 안내 문구도 같은 언어로</b><p class="muted" style="margin:4px 0 0" data-i18n="i2d">고른 언어를 쿠키에 저장하고 서버도 같은 쿠키를 읽어서, 서버가 보내는 안내 문구도 화면과 같은 언어로 나옵니다.</p></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="i3t">오류 메시지도 번역</b><p class="muted" style="margin:4px 0 0" data-i18n="i3d">서버에서 오류가 나면 문장 대신 <code>pc.err.amount</code> 같은 ‘문구 이름’을 보내고, 화면이 지금 언어에 맞는 문장으로 바꿔 보여 줍니다.</p></div>
   </div>
 </section>
 
-<!-- =============================== 03 돈의 흐름 =============================== -->
-<section id="money">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--l">03</span><h2 data-i18n="monT">결제 이후, 돈의 흐름</h2></div>
-    <p class="sec-lede" data-i18n="monL">결제로 끝나지 않고 크리에이터에게 돈이 가기까지를 상태로 관리합니다.</p>
-    <ol class="timeline">
-      <li><div class="dot">1</div><h3 data-i18n="m1t">결제</h3><span class="st">PAID</span><p data-i18n="m1d">주문 저장, 이 단계에서는 구매자가 직접 취소할 수 있습니다.</p></li>
-      <li><div class="dot">2</div><h3 data-i18n="m2t">구매확정</h3><span class="st">CONFIRMED</span><p data-i18n="m2d">첫 다운로드가 곧 구매확정입니다.</p></li>
-      <li><div class="dot">3</div><h3 data-i18n="m3t">정산 기록</h3><span class="st">SETTLED</span><p data-i18n="m3d">수수료 10%를 뺀 금액을 크리에이터 잔액에 적립합니다.</p></li>
-      <li><div class="dot">4</div><h3 data-i18n="m4t">지급 요청</h3><span class="st">REQUESTED</span><p data-i18n="m4d">1만 원 이상, 신청 즉시 잔액에서 빼서 묶어 둡니다.</p></li>
-      <li><div class="dot">5</div><h3 data-i18n="m5t">지급 / 반려</h3><span class="st">PAID · REJECTED</span><p data-i18n="m5d">관리자가 처리하고, 반려되면 묶어 둔 잔액을 돌려줍니다.</p></li>
-    </ol>
-    <div class="note">
-      <div><b data-i18n="n1t">취소와 환불을 나눴습니다</b><span data-i18n="n1d">구매자 취소는 다운로드 전까지만, 관리자 환불은 확정 이후에도 가능하며 이미 쌓인 정산을 회수합니다.</span></div>
-      <div><b data-i18n="n2t">동시에 눌러도 한 번만</b><span data-i18n="n2d">상태 변경은 “REQUESTED일 때만” 같은 조건부 UPDATE라서, 관리자 두 명이 동시에 처리해도 한 번만 반영됩니다.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- =============================== 04 계산해 보기 =============================== -->
-<section id="try">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--s">04</span><h2 data-i18n="tryT">직접 계산해 보기</h2></div>
-    <p class="sec-lede" data-i18n="tryL">Kobo 서버와 같은 규칙으로 계산합니다. 작품과 포인트를 바꿔 보면 어느 PG로 가는지, 얼마가 청구되는지 바로 보입니다.</p>
-    <div class="try">
-      <!-- 결제 시뮬레이터 -->
-      <div class="panel">
-        <h3 data-i18n="simT">주문서 시뮬레이터</h3>
-        <p data-i18n="simD">보유 포인트 6,000P · 1P = 1원</p>
-        <ul class="items" id="items">
-          <li><label><input type="checkbox" value="12000" checked><span class="chip chip--s" data-i18n="catChar">캐릭터</span><span data-i18n="rc1">캐릭터 일러스트 세트</span><span class="price">12,000P</span></label></li>
-          <li><label><input type="checkbox" value="8000" checked><span class="chip chip--m" data-i18n="catBg">배경</span><span data-i18n="rc2">배경 브러시 팩</span><span class="price">8,000P</span></label></li>
-          <li><label><input type="checkbox" value="3000"><span class="chip chip--b" data-i18n="catCos">의상</span><span data-i18n="it3">교복 텍스처</span><span class="price">3,000P</span></label></li>
-        </ul>
-        <div class="field">
-          <div class="field__top"><span data-i18n="usePt">사용할 포인트</span><b id="ptOut">6,000P</b></div>
-          <input type="range" id="pt" min="0" max="6000" step="100" value="6000" aria-label="포인트" data-i18n-aria="usePt">
-        </div>
-        <div class="seg" role="radiogroup">
-          <label><input type="radio" name="region" value="KR" checked><span data-i18n="rKR">한국 · 토스페이먼츠</span></label>
-          <label><input type="radio" name="region" value="JP"><span data-i18n="rJP">일본 · Stripe</span></label>
-        </div>
-        <div class="result" aria-live="polite">
-          <div class="result__row"><span data-i18n="sum">상품 합계</span><span id="sumOut"></span></div>
-          <div class="result__row"><span data-i18n="rc3">포인트 사용</span><span id="ptOut2"></span></div>
-          <div class="result__pay"><span id="pgOut"></span><b id="payOut"></b></div>
-          <ul class="checks" id="checks"></ul>
-        </div>
-      </div>
-
-      <!-- 충전 계산기 -->
-      <div class="panel">
-        <h3 data-i18n="chgT">포인트 충전 적립 계산기</h3>
-        <p data-i18n="chgD">1,000원 단위 · 1,000 ~ 500,000원</p>
-        <div class="amount-in">
-          <input type="number" id="chg" value="10000" min="1000" max="500000" step="1000" inputmode="numeric" aria-label="충전 금액" data-i18n-aria="chgAmt">
-          <span data-i18n="won">원</span>
-        </div>
-        <p class="err" id="chgErr"></p>
-        <div class="presets" id="presets"></div>
-        <div class="result__pay" style="margin:0 0 16px"><span id="chgDetail"></span><b id="chgOut"></b></div>
-        <table class="tiers">
-          <thead><tr><th data-i18n="thAmt">결제 금액</th><th data-i18n="thRate">적립률</th><th data-i18n="thGet">받는 포인트</th></tr></thead>
-          <tbody id="tiers"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- =============================== 05 기능 =============================== -->
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--m">05</span><h2 data-i18n="feaT">사용자별 주요 기능</h2></div>
-    <p class="sec-lede" data-i18n="feaL">결제 외에도 마켓이 굴러가는 데 필요한 기능을 역할별로 나눠 만들었습니다.</p>
-    <div class="roles">
-      <div class="role" style="--c:var(--lilac)"><h3 data-i18n="r1">비회원</h3><ul data-i18n="r1l"><li>작품 목록·검색·상세</li><li>크리에이터 공개 프로필</li><li>공지사항</li><li>회원가입 · 비밀번호 재설정 메일</li></ul></div>
-      <div class="role" style="--c:var(--strawberry)"><h3 data-i18n="r2">구매자</h3><ul data-i18n="r2l"><li>장바구니 · 원화/엔화/포인트 결제</li><li>포인트 충전 (금액별 적립)</li><li>구매 내역 · 보호된 다운로드</li><li>리뷰 · 신고 · 1:1 문의</li><li>크리에이터 팔로우 · 알림</li></ul></div>
-      <div class="role" style="--c:var(--mint)"><h3 data-i18n="r3">크리에이터</h3><ul data-i18n="r3l"><li>크리에이터 신청</li><li>작품 등록 (썸네일·미리보기·판매 파일)</li><li>판매 통계</li><li>정산 내역 · 지급 요청</li></ul></div>
-      <div class="role" style="--c:var(--butter)"><h3 data-i18n="r4">관리자</h3><ul data-i18n="r4l"><li>대시보드 · 매출 지표</li><li>회원 관리 · 크리에이터 승인</li><li>작품 · 리뷰 · 신고 · 문의 처리</li><li>주문 환불 · 지급 처리</li><li>공지 · 작업 기록(감사 로그)</li></ul></div>
-    </div>
-  </div>
-</section>
-
-<!-- =============================== 06 기술 =============================== -->
-<section id="stack">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--b">06</span><h2 data-i18n="stT">기술 스택과 구조</h2></div>
-    <p class="sec-lede" data-i18n="stL">결제 연동 코드는 <code>payment</code> 패키지에 모으고, 서비스 계층은 “어떤 PG인지”보다 “어떤 주문인지”에 집중하도록 나눴습니다.</p>
-    <div class="stack">
-      <div class="box">
-        <h3>Tech Stack</h3>
-        <dl class="stack-list">
-          <dt>Backend</dt><dd><span class="pill">Java 21</span><span class="pill">Spring Boot 4.0</span><span class="pill">Spring Security</span><span class="pill">MyBatis</span></dd>
-          <dt>Payment</dt><dd><span class="pill">Toss Payments SDK v2</span><span class="pill">Toss Confirm / Cancel API</span><span class="pill">Stripe Java SDK</span><span class="pill">Checkout Session · Refund</span></dd>
-          <dt>View</dt><dd><span class="pill">Thymeleaf</span><span class="pill">Vanilla JS</span><span class="pill" data-i18n="pI18n">한·일 사전 i18n</span></dd>
-          <dt>DB</dt><dd><span class="pill">MySQL</span><span class="pill" data-i18n="pTables">20 테이블</span></dd>
-          <dt>Etc</dt><dd><span class="pill">Spring Mail</span><span class="pill">Gradle</span><span class="pill">Lombok</span></dd>
-        </dl>
-      </div>
-      <div class="box">
-        <h3>Architecture</h3>
-        <div class="arch">
-          <div class="layer"><span>Browser</span><small>Thymeleaf · JS · Toss SDK</small></div>
-          <div class="down">▼</div>
-          <div class="layer"><span>Spring Security</span><small data-i18n="aSec">역할별 접근 제어</small></div>
-          <div class="down">▼</div>
-          <div class="layer"><span>Controller</span><small>20</small></div>
-          <div class="down">▼</div>
-          <div class="arch-row">
-            <div class="ext" style="gap:6px">
-              <div class="layer"><span>Service</span><small>26</small></div>
-              <div class="layer layer--pay"><span>payment</span><small>Toss · Stripe Gateway</small></div>
-            </div>
-            <div class="ext"><span>Toss API</span><span>Stripe API</span></div>
-          </div>
-          <div class="down">▼</div>
-          <div class="layer"><span>Mapper (XML)</span><small>19</small></div>
-          <div class="down">▼</div>
-          <div class="layer"><span>MySQL</span><small data-i18n="pTables">20 테이블</small></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- =============================== 07 트러블슈팅 =============================== -->
+<!-- =============================== 08 문제 해결 =============================== -->
 <section id="issues">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--l">07</span><h2 data-i18n="isT">문제와 해결</h2></div>
-    <p class="sec-lede" data-i18n="isL">항목을 누르면 원인과 해결이 펼쳐집니다.</p>
-    <div class="issues">
-      <details class="issue" open>
-        <summary><span class="q">1</span><span data-i18n="i1">토스 결제창이 열리지 않고 INVALID_PARAMETERS 오류</span></summary>
-        <div class="issue__body">
-          <div><b data-i18n="lbP">PROBLEM</b><span data-i18n="i1p">결제 버튼을 누르면 결제창 대신 파라미터 오류가 났습니다.</span></div>
-          <div><b data-i18n="lbC">CAUSE</b><span data-i18n="i1c">예전 v1 방식의 <code>windowTarget: "popup"</code>이 남아 있었는데, SDK v2는 "self"와 "iframe"만 받습니다.</span></div>
-          <div><b data-i18n="lbS">SOLUTION</b><span data-i18n="i1s">옵션을 빼서 SDK 기본 동작(PC는 화면 위 결제창)을 쓰고, 성공·실패 주소로 돌아오게 했습니다.</span></div>
-        </div>
-      </details>
-      <details class="issue">
-        <summary><span class="q">2</span><span data-i18n="i2">결제 완료 주소를 새로고침하면 포인트가 또 들어갈 수 있음</span></summary>
-        <div class="issue__body">
-          <div><b data-i18n="lbP">PROBLEM</b><span data-i18n="i2p">성공 콜백은 GET 주소라 새로고침이나 뒤로 가기로 다시 호출될 수 있습니다.</span></div>
-          <div><b data-i18n="lbC">CAUSE</b><span data-i18n="i2c">“승인 → 지급”만 있고, 이미 처리한 결제인지 확인하는 단계가 없었습니다.</span></div>
-          <div><b data-i18n="lbS">SOLUTION</b><span data-i18n="i2s">merchant_uid UNIQUE + 처리 전 조회 + 중복 키 예외 처리의 3중 방어. 다른 회원의 주문번호로 조회하면 오류로 돌려보냅니다.</span></div>
-        </div>
-      </details>
-      <details class="issue">
-        <summary><span class="q">3</span><span data-i18n="i3">환불 도중 실패하면 일부만 반영될 위험</span></summary>
-        <div class="issue__body">
-          <div><b data-i18n="lbP">PROBLEM</b><span data-i18n="i3p">PG 환불은 성공했는데 DB 처리에서 실패하면, 돈은 돌려줬는데 주문은 결제 상태로 남습니다.</span></div>
-          <div><b data-i18n="lbC">CAUSE</b><span data-i18n="i3c">외부 API 호출은 DB 트랜잭션으로 되돌릴 수 없습니다.</span></div>
-          <div><b data-i18n="lbS">SOLUTION</b><span data-i18n="i3s">되돌릴 수 있는 DB 작업을 먼저 하고 PG 호출을 마지막에 두었습니다. 주문 행은 FOR UPDATE로 잠가 동시 처리도 막았습니다.</span></div>
-        </div>
-      </details>
-      <details class="issue">
-        <summary><span class="q">4</span><span data-i18n="i4">한·일 전환 때 글자 크기와 줄간격이 흔들림</span></summary>
-        <div class="issue__body">
-          <div><b data-i18n="lbP">PROBLEM</b><span data-i18n="i4p">언어를 바꿀 때마다 레이아웃 폭과 높이가 미묘하게 달라졌습니다.</span></div>
-          <div><b data-i18n="lbC">CAUSE</b><span data-i18n="i4c">Noto Sans JP에는 한글이 없어 한국어만 시스템 폰트로 대체되고 있었습니다.</span></div>
-          <div><b data-i18n="lbS">SOLUTION</b><span data-i18n="i4s">한글·가나·한자가 모두 있는 Pretendard JP로 통일하고, 언어별 줄바꿈 규칙(keep-all / 일본어 금칙)을 따로 줬습니다.</span></div>
-        </div>
-      </details>
-    </div>
+  <div class="sec-head"><span class="num num--l">08</span><h2 data-i18n="t8">막혔던 문제와 해결</h2></div>
+  <div class="issues">
+    <details class="issue" open>
+      <summary><span class="q">#1</span> <span data-i18n="i1">토스 결제창이 열리지 않았어요</span></summary>
+      <div class="issue__body">
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i1p">결제 버튼을 누르면 결제창 대신 ‘INVALID_PARAMETERS’ 오류가 났습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i1c">예전 버전(v1)에서 쓰던 <code>windowTarget: "popup"</code> 설정이 남아 있었는데, 새 버전(v2)에서는 이 값을 쓸 수 없었습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i1s">그 설정을 지워 기본 방식으로 결제창을 열고, 결제가 끝나면 성공·실패 페이지로 돌아오게 했습니다.</span></div>
+      </div>
+    </details>
+    <details class="issue">
+      <summary><span class="q">#2</span> <span data-i18n="i2">새로고침하면 포인트가 또 들어갈 수 있었어요</span></summary>
+      <div class="issue__body">
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i2p">결제 완료 페이지를 새로고침하면 같은 결제로 포인트가 한 번 더 지급될 수 있었습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i2c">‘승인 → 지급’만 있고, 이미 처리한 결제인지 확인하는 단계가 없었습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i2s">처리 전에 먼저 확인하고, DB에서도 같은 주문번호가 두 번 저장되지 않게 막았습니다. (05 참고)</span></div>
+      </div>
+    </details>
+    <details class="issue">
+      <summary><span class="q">#3</span> <span data-i18n="i3">환불 중 오류가 나면 데이터가 어긋날 수 있었어요</span></summary>
+      <div class="issue__body">
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i3p">PG 취소는 반영됐지만 DB 갱신이 실패해 상태가 어긋날 수 있었습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i3c">결제 회사에 보낸 요청은 DB처럼 되돌릴(롤백) 수 없습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i3s">결제 회사 취소 요청을 맨 마지막 순서로 옮기고, 처리 중인 주문은 잠가서 다른 요청이 건드리지 못하게 했습니다.</span></div>
+      </div>
+    </details>
+    <details class="issue">
+      <summary><span class="q">#4</span> <span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
+      <div class="issue__body">
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i4p">한국어와 일본어를 바꿀 때마다 글자 크기와 줄 간격이 조금씩 달라졌습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i4c">쓰던 일본어 폰트(Noto Sans JP)에 한글이 없어서, 한국어만 다른 폰트로 바뀌어 나왔습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i4s">한글과 일본어가 모두 들어 있는 Pretendard JP 폰트로 통일했습니다.</span></div>
+      </div>
+    </details>
   </div>
 </section>
 
-<!-- =============================== 08 회고 =============================== -->
-<section id="retro">
-  <div class="wrap">
-    <div class="sec-head"><span class="num num--s">08</span><h2 data-i18n="reT">배운 점과 다음 단계</h2></div>
-    <div class="retro" style="margin-top:24px">
-      <div class="box">
-        <h3 data-i18n="reA">배운 점</h3>
-        <ul>
-          <li><b data-i18n="la1">결제의 기준은 서버 승인</b><span data-i18n="la1d">성공 화면으로 돌아왔다는 사실만으로는 아무것도 확정하지 않는다는 원칙을 세웠습니다.</span></li>
-          <li><b data-i18n="la2">외부 호출과 트랜잭션의 순서</b><span data-i18n="la2d">되돌릴 수 없는 작업을 언제 부를지가 데이터 정합성을 좌우했습니다.</span></li>
-          <li><b data-i18n="la3">차이는 인터페이스 뒤로</b><span data-i18n="la3d">통화·승인 방식이 다른 두 PG를 같은 주문 흐름에 넣으며 추상화의 쓸모를 체감했습니다.</span></li>
-        </ul>
-      </div>
-      <div class="box">
-        <h3 data-i18n="reB">다음 단계</h3>
-        <ul>
-          <li><b data-i18n="nx1">웹훅 연동</b><span data-i18n="nx1d">브라우저가 성공 주소로 돌아오지 못한 경우에도 결제를 확정할 수 있도록 Toss·Stripe 웹훅을 붙일 계획입니다.</span></li>
-          <li><b data-i18n="nx2">실시간 환율</b><span data-i18n="nx2d">고정 환율(10원 = 1엔)을 환율 API와 결제 시점 환율 기록으로 바꾸려 합니다.</span></li>
-          <li><b data-i18n="nx3">결제 시나리오 테스트</b><span data-i18n="nx3d">중복 승인·금액 위조·환불 실패 같은 경우를 자동화 테스트로 고정하고 싶습니다.</span></li>
-        </ul>
-      </div>
-    </div>
+<!-- =============================== 09 돌아보며 =============================== -->
+<section id="limits">
+  <div class="sec-head"><span class="num num--s">09</span><h2 data-i18n="t9">돌아보며 — 배운 점과 앞으로</h2></div>
+  <p class="sec-lede" data-i18n="limL">혼자 처음부터 끝까지 만들어 보니, 할 수 있게 된 것만큼 아직 모르는 것도 많다는 걸 알게 됐습니다. 만들면서 배운 점, 지금 코드에서 아쉬운 점, 앞으로 공부하고 만들어 보고 싶은 것을 솔직하게 적어 둡니다.</p>
+
+  <h3 class="sub" data-i18n="lrT">만들면서 배운 점</h3>
+  <div class="grid2 learn">
+    <div class="box"><b data-i18n="lr1">결제는 ‘성공 화면’에서 끝나지 않았습니다</b><p data-i18n="lr1d">처음에는 결제창에서 성공으로 돌아오면 끝이라고 생각했습니다. 새로고침 한 번에 포인트가 두 번 들어갈 수 있다는 걸 알고 나서, 서버가 직접 확인한 결과만 믿기로 했습니다.</p></div>
+    <div class="box"><b data-i18n="lr2">순서 하나로 데이터가 틀어질 수 있었습니다</b><p data-i18n="lr2d">환불 기능을 만들며 결제 회사에 보낸 요청은 되돌릴 수 없다는 걸 처음 알았습니다. 무엇을 먼저 처리해야 하는지 처음으로 깊게 고민해 본 경험이었습니다.</p></div>
+    <div class="box"><b data-i18n="lr3">막히면 공식 문서부터 봅니다</b><p data-i18n="lr3d">토스 결제창 오류로 블로그 글만 보며 한참 헤매다가, 공식 문서의 버전별 변경 사항에서 답을 찾았습니다. 그 뒤로는 문서를 먼저 확인하는 습관이 생겼습니다.</p></div>
+    <div class="box"><b data-i18n="lr4">다시 읽어야 보이는 것들이 있었습니다</b><p data-i18n="lr4d">포트폴리오용 설계서를 정리하면서, 테이블끼리의 연결 설정(FK)이 빠진 곳처럼 만들 때 놓친 부분을 찾았습니다. 만들고 끝내지 않고 다시 돌아보는 시간이 필요하다는 걸 느꼈습니다.</p></div>
   </div>
+
+  <h3 class="sub" data-i18n="fxT">아쉬운 점과 고치고 싶은 점</h3>
+  <div class="limits">
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">테스트 코드가 거의 없습니다</b><span class="muted" data-i18n="L1b">결제·환불은 테스트용 키로 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c">JUnit 5 · Mockito로 결제·환불 핵심 로직 단위 테스트 작성</b><span class="muted" data-i18n="L1d">실제 결제 회사 대신 가짜 객체를 넣어서, 중복 결제·금액 불일치·환불 실패 같은 상황을 테스트로 남기고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L2a">CSRF 보호를 꺼 두었습니다</b><span class="muted" data-i18n="L2b">다른 사이트에서 몰래 요청을 보내는 공격을 막는 기능인데, 개발 중에 폼 전송이 막혀서 일단 꺼 둔 상태입니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L2c">원리부터 제대로 이해하고 다시 켜기</b><span class="muted" data-i18n="L2d">Spring Security가 어떻게 동작하는지 공부한 뒤 다시 켜고, 결제 회사에서 돌아오는 주소처럼 꼭 필요한 곳만 예외로 두겠습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L4a">결제가 끝난 뒤 돌아오는 페이지에서만 주문을 저장합니다</b><span class="muted" data-i18n="L4b">결제 후 바로 브라우저를 닫으면, 결제는 됐는데 주문이 없을 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L4c">웹훅 공부하기</b><span class="muted" data-i18n="L4d">결제 회사가 결과를 서버에 직접 알려 주는 기능(웹훅)을 받아서, 브라우저와 상관없이 주문이 저장되게 만들고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L5a">환율이 고정값(10원 = 1엔)입니다</b><span class="muted" data-i18n="L5b">실제 환율과 차이가 나고, 결제했을 때의 환율이 남지 않습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L5c">환율 API 연동</b><span class="muted" data-i18n="L5d">결제할 때의 환율을 주문에 함께 저장해서, 환불할 때도 같은 값을 쓰고 싶습니다.</span></div></div>
+  </div>
+
+  <h3 class="sub" data-i18n="stdT">앞으로 공부하고 만들어 보고 싶은 것</h3>
+  <div class="grid2">
+    <div class="box"><b data-i18n="sd1">공부할 것</b>
+      <ul class="todo">
+        <li data-i18n="sd1a">테스트 코드 (JUnit 5, Mockito)</li>
+        <li data-i18n="sd1b">JPA — 같은 기능을 MyBatis와 비교해 보기</li>
+        <li data-i18n="sd1c">Docker와 클라우드 배포 (AWS)</li>
+        <li data-i18n="sd1d">웹훅, 동시에 들어오는 요청 테스트</li>
+      </ul></div>
+    <div class="box"><b data-i18n="sd2">Kobo에 더해 보고 싶은 기능</b>
+      <ul class="todo">
+        <li data-i18n="sd2a">주문 중 일부 작품만 환불하기</li>
+        <li data-i18n="sd2b">크리에이터가 만드는 할인 쿠폰</li>
+        <li data-i18n="sd2c">매달 자동으로 결제되는 후원(구독)</li>
+        <li data-i18n="sd2d">태그로 찾는 검색</li>
+      </ul></div>
+  </div>
+  <p class="closing" data-i18n="closing">Kobo는 여기서 끝난 프로젝트가 아니라 계속 고쳐 나갈 프로젝트입니다. 위 목록을 하나씩 지워 가는 과정도 GitHub에 남기겠습니다.</p>
 </section>
 
 </main>
+</div>
 
 <footer>
-  <div class="footer__peek" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#kobo"/></svg></div>
-  <div class="wrap footer__in">
-    <span><b style="font-family:var(--logo);color:var(--ink)">Kobo</b> · Java 21 · Spring Boot 4 · MySQL · Toss Payments · Stripe</span>
-    <a href="https://github.com/YOUR_ID/kobo" target="_blank" rel="noopener">GitHub →</a>
+  <div class="footer__in">
+    <span><svg aria-hidden="true"><use href="#kobo"/></svg><b style="font-family:var(--logo);color:var(--ink)">Kobo</b> · Java 21 · Spring Boot 4 · MyBatis · MySQL · Toss Payments · Stripe</span>
+    <a href="https://github.com/YOUR_ID/kobo" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </footer>
 
 <script>
 (function(){
   'use strict';
-
-  /* ------------------------------------------------------------------
-     한/일 전환
-     - 한국어는 HTML 에 적힌 내용을 그대로 씁니다 (처음 읽을 때 저장).
-     - 일본어만 아래 JA 사전에 적습니다. 문구를 고칠 땐 같은 키를 찾으면 돼요.
-     ------------------------------------------------------------------ */
+  /* 한/일 전환: 한국어는 HTML 그대로, 일본어만 JA 사전에 적어 둡니다. */
   var JA = {
-    navLabel:'セクション', nav1:'決済構造', nav2:'安全対策', nav3:'お金の流れ', nav4:'試算', nav5:'機能', nav6:'技術', nav7:'課題と解決',
-    tagSolo:'個人プロジェクト',
-    tagline:'クリエイターのためのデジタル作品マーケット',
-    lede:'キャラクター・背景・衣装などのデジタル作品を売買できるマーケットです。韓国のユーザーは<span class="hl">Toss Payments(ウォン)</span>、日本のユーザーは<span class="hl">Stripe(円)</span>で決済し、決済後の購入確定・精算・返金までをひとつの流れとして設計しました。',
-    mType:'開発形態', mTypeV:'個人 (企画・バックエンド・画面)', mPeriod:'開発期間', mPeriodV:'2026.00 – 2026.00',
-    rcptLabel:'注文の例', rc1:'キャラクターイラストセット', rc2:'背景ブラシパック', rc3:'ポイント利用', rcTotal:'お支払い金額', won:'ウォン',
-    s1:'決済代行 (PG)', s2:'決済ルート', s3:'DBテーブル', s4:'ユーザー種別', s5:'画面', s6:'言語 (韓・日)',
-    demoT:'デモ動画', demoL:'ウォン決済 → 円決済 → ポイントチャージ → 管理者による返金の順にご紹介する予定です。', demoSoon:'動画を準備中です', demoSoon2:'近日公開予定です',
-    payT:'決済構造の全体像', payL:'ひとつの注文画面から、金額と地域によって3つのルートに分かれ、最後は同じ注文保存ロジックに合流します。完了画面ではなく、<b>サーバーがPGに直接確認した結果</b>だけを注文として認めます。',
-    fStart:'注文画面 (Checkout)', fStartD:'商品合計 − 利用ポイント = お支払い金額。地域(KR/JP)を選びます。',
-    lToss:'韓国・ウォン', t1:'SDK v2 決済画面', t2:'successUrl へ戻る', t3:'サーバーで金額を再計算', t4:'Confirm API で承認',
-    lStripe:'日本・円', p1:'サーバーでセッション作成', p2:'Stripe 決済ページ', p3:'セッション照会・検証', p4:'PaymentIntent を保存',
-    lPoint:'ポイント全額<small>0ウォン</small>', q1:'残高・上限の確認', q2:'PGを呼ばずに注文', q3:'取引キー POINT_ONLY_*',
-    fEnd:'ひとつのトランザクションで注文を保存', fEndD:'注文・注文商品の保存 → ポイント差し引き → カート整理 → クリエイターへ販売通知',
-    cap1:'Toss・Stripe の実装クラスは同じインターフェースに従います。', cap2:'購入者のキャンセルと管理者の返金で同じ基準を使います。',
-    safeT:'決済に組み込んだ6つの安全対策', safeL:'お金が動く機能なので、「正常に決済できること」よりも「おかしなリクエストが来ても間違えないこと」に多くの時間をかけました。',
-    c1t:'画面の金額を信用しない', c1d:'サーバーがDBから商品価格を再集計し、ポイント残高を確認したうえで、PGが承認する金額と照合します。Stripe はセッションの円建て合計と注文番号まで突き合わせます。',
-    c2t:'再読み込みしても付与は一度だけ', c2d:'ポイントチャージは注文番号(merchant_uid)に UNIQUE 制約を付け、処理前に既存の記録を確認します。ほぼ同時に2回届いても重複キー例外を捕まえ、先に処理された結果を返します。',
-    c3t:'返金はPG呼び出しを最後に', c3d:'注文行をロックし、DB処理(精算の回収・ポイント復元・記録)を終えてからPGのキャンセルを呼びます。PGが失敗すれば全体がロールバックされ、「お金は戻っていないのに注文だけキャンセル」という状態は起きません。',
-    c4t:'PGを意識しない返金', c4d:'キャンセル処理をインターフェースにまとめ、取引キーの接頭辞で決済代行を判別します。PGが増えても返金ロジックはそのままです。',
-    c5t:'円は小数のない通貨', c5d:'10ウォン = 1円の固定レートで換算し、整数のまま Stripe に渡します。JPY の最低決済額(50円)を下回る場合は切り上げ、商品説明にはウォン建ての元の金額も残します。',
-    c6t:'ポリシーは一か所に', c6d:'チャージの還元率(1〜10%)と金額範囲はひとつのクラスだけに置いています。画面の表・ボタン・実際の付与が同じ値を使い、画面の計算はあくまでプレビューで、付与額はサーバーが再計算します。',
-    monT:'決済のあと、お金の流れ', monL:'決済で終わりにせず、クリエイターにお金が届くまでを状態で管理しています。',
-    m1t:'決済', m1d:'注文を保存。この段階では購入者自身がキャンセルできます。', m2t:'購入確定', m2d:'最初のダウンロードがそのまま購入確定になります。',
-    m3t:'精算の記録', m3d:'手数料10%を差し引いた額をクリエイター残高に積み立てます。', m4t:'出金申請', m4d:'1万ウォンから。申請と同時に残高から差し引いて確保します。',
-    m5t:'支払い / 差し戻し', m5d:'管理者が処理し、差し戻しの場合は確保した残高を戻します。',
-    n1t:'キャンセルと返金を分けました', n1d:'購入者のキャンセルはダウンロード前まで。管理者の返金は確定後も可能で、すでに積み立てた精算額を回収します。',
-    n2t:'同時に押しても一度だけ', n2d:'状態の変更は「REQUESTED のときだけ」の条件付き UPDATE なので、管理者2人が同時に処理しても反映は一度だけです。',
-    tryT:'実際に計算してみる', tryL:'Kobo のサーバーと同じルールで計算します。作品やポイントを変えると、どのPGに進み、いくら請求されるかがすぐ分かります。',
-    simT:'注文画面シミュレーター', simD:'保有ポイント 6,000P・1P = 1ウォン', catChar:'キャラ', catBg:'背景', catCos:'衣装', it3:'制服テクスチャ',
-    usePt:'利用するポイント', rKR:'韓国・Toss Payments', rJP:'日本・Stripe', sum:'商品合計',
-    chgT:'ポイントチャージ還元計算', chgD:'1,000ウォン単位・1,000〜500,000ウォン', chgAmt:'チャージ金額',
-    thAmt:'お支払い金額', thRate:'還元率', thGet:'もらえるポイント',
-    feaT:'ユーザー別の主な機能', feaL:'決済以外にも、マーケットを動かすために必要な機能を役割ごとに作りました。',
-    r1:'非会員', r1l:'<li>作品一覧・検索・詳細</li><li>クリエイター公開プロフィール</li><li>お知らせ</li><li>会員登録・パスワード再設定メール</li>',
-    r2:'購入者', r2l:'<li>カート・ウォン/円/ポイント決済</li><li>ポイントチャージ (金額別還元)</li><li>購入履歴・保護されたダウンロード</li><li>レビュー・通報・お問い合わせ</li><li>クリエイターのフォロー・通知</li>',
-    r3:'クリエイター', r3l:'<li>クリエイター申請</li><li>作品登録 (サムネイル・プレビュー・販売ファイル)</li><li>販売統計</li><li>精算履歴・出金申請</li>',
-    r4:'管理者', r4l:'<li>ダッシュボード・売上指標</li><li>会員管理・クリエイター承認</li><li>作品・レビュー・通報・お問い合わせ対応</li><li>注文の返金・出金処理</li><li>お知らせ・作業ログ(監査ログ)</li>',
-    stT:'技術スタックと構成', stL:'決済連携のコードは <code>payment</code> パッケージにまとめ、サービス層は「どのPGか」より「どんな注文か」に集中できるよう分けました。',
-    pI18n:'韓・日 辞書型 i18n', pTables:'20 テーブル', aSec:'ロール別アクセス制御',
-    isT:'課題と解決', isL:'項目をクリックすると原因と解決策が開きます。',
-    i1:'Toss の決済画面が開かず INVALID_PARAMETERS エラー', i1p:'決済ボタンを押すと、決済画面ではなくパラメーターエラーが出ました。', i1c:'旧 v1 方式の <code>windowTarget: "popup"</code> が残っていましたが、SDK v2 は "self" と "iframe" しか受け付けません。', i1s:'オプションを外して SDK の標準動作(PCでは画面上に決済画面)を使い、成功・失敗URLに戻るようにしました。',
-    i2:'完了URLを再読み込みするとポイントが二重付与される恐れ', i2p:'成功コールバックは GET のURLなので、再読み込みや戻る操作で再度呼ばれることがあります。', i2c:'「承認 → 付与」だけで、処理済みの決済かを確認する段階がありませんでした。', i2s:'merchant_uid の UNIQUE 制約 + 処理前の照会 + 重複キー例外の処理による三重の防御。他の会員の注文番号で照会された場合はエラーを返します。',
-    i3:'返金の途中で失敗すると一部だけ反映される恐れ', i3p:'PGの返金は成功したのにDB処理で失敗すると、お金は返したのに注文は決済済みのまま残ります。', i3c:'外部APIの呼び出しはDBトランザクションで取り消せません。', i3s:'取り消せるDB処理を先に行い、PG呼び出しを最後に置きました。注文行は FOR UPDATE でロックし、同時処理も防いでいます。',
-    i4:'韓・日の切り替えで文字サイズと行間がずれる', i4p:'言語を切り替えるたびに、レイアウトの幅と高さが微妙に変わっていました。', i4c:'Noto Sans JP にはハングルがなく、韓国語だけがシステムフォントに置き換わっていました。', i4s:'ハングル・かな・漢字をすべて含む Pretendard JP に統一し、言語ごとの改行ルール(keep-all / 日本語の禁則処理)を設定しました。',
-    reT:'学んだことと次のステップ', reA:'学んだこと', reB:'次のステップ',
-    la1:'決済の基準はサーバーでの承認', la1d:'完了画面に戻ってきたという事実だけでは何も確定しない、という原則を立てました。',
-    la2:'外部呼び出しとトランザクションの順序', la2d:'取り消せない処理をいつ呼ぶかが、データの整合性を左右しました。',
-    la3:'違いはインターフェースの裏へ', la3d:'通貨も承認方式も異なる2つのPGを同じ注文フローに載せる中で、抽象化の効果を実感しました。',
-    nx1:'Webhook 連携', nx1d:'ブラウザが完了URLに戻れなかった場合でも決済を確定できるよう、Toss・Stripe の Webhook を導入する予定です。',
-    nx2:'リアルタイム為替', nx2d:'固定レート(10ウォン = 1円)を、為替APIと決済時点のレート記録に置き換えたいと考えています。',
-    nx3:'決済シナリオのテスト', nx3d:'二重承認・金額の改ざん・返金失敗などのケースを自動テストで固めたいと考えています。',
-    lbP:'PROBLEM', lbC:'CAUSE', lbS:'SOLUTION'
-  };
-  var KO_TITLE = document.title;
-  var JA_TITLE = 'Kobo — 決済を中心にしたバックエンドポートフォリオ';
+    // 개요
+    h1:'<span class="k">Kobo</span> — バックエンド・決済整合性を中心に設計した日韓デジタル作品マーケット',
+    lede:'キャラクター・背景・衣装などのデジタル作品を売り買いできるマーケットです。韓国のユーザーは<b>Toss Payments でウォン</b>、日本のユーザーは<b>Stripe で円</b>の決済を行います。決済から返金、販売者にお金が届くまで、<b>金額が一度も間違わないようにすること</b>にいちばん気を配りました。',
+    mDev:'開発者', mDevV:'ユヒョンジ', mPeriod:'開発期間', mPeriodV:'2026.12.01〜12.18 (約3週間)', mType:'開発形態', mTypeV:'個人開発 (AI活用: Claude)', mMail:'メール',
+    treeLabel:'コードのフォルダ構成', fTitle:'フォルダ構成', tC:'リクエストの受付', tS:'処理のルール', tM:'SQLの実行', tD:'データの入れ物', tSec:'ログイン・権限', tE:'エラー処理', tP:'決済会社との連携', tP1:'共通ルール', tP2:'Toss (ウォン)', tP3:'Stripe (円)', fNote:'controller〜dtoの数値はクラス数（paymentは決済連携モジュールを別掲）',
+    s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザー区分<small class="sub2">ゲスト・一般・クリエイター・管理者</small>',
+    tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
+    docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
+    dc1:'要件定義書', dc1d:'<em class="dq">何を作ったか:</em>ユーザーごとの機能一覧と、決済・精算のルール',
+    dc2:'システム設計書', dc2d:'<em class="dq">どう動くか:</em>全体の構成、ページごとの権限、処理の順番',
+    dc3:'データベース設計書', dc3d:'<em class="dq">何を保存するか:</em>19テーブルと各項目の意味',
+    dc4d:'<em class="dq">テーブル同士がどうつながるか:</em>主要8テーブルのつながりを、図にまとめました',
+    demoT:'デモ動画', demoN:'機能ごとに9本の動画に分けました。サムネイルを押すと、この場で再生されます。', demoPl:'再生リスト全体 ↗', vFeat:'使った機能', vFlow:'流れ', vr_all:'共通', vr_buy:'購入者', vr_cre:'クリエイター', vr_adm:'管理者',
+    v1t:'トップページ・会員登録・マイページ', v1f:'<span>言語切替（Cookie保存）</span><span>会員登録・ログイン（Spring Security・BCrypt）</span><span>プロフィール編集（画像アップロード）</span>', v1l:'<span>トップ</span><i>→</i><span>言語切替</span><i>→</i><span>会員登録</span><i>→</i><span>ログイン</span><i>→</i><span>マイページ</span><i>→</i><span>プロフィール編集</span>', v2t:'作品を探す', v2f:'<span>カテゴリ絞り込み・並び替え</span><span>キーワード検索（MyBatis動的SQL）</span><span>作品詳細・クリエイタープロフィール</span>', v2l:'<span>作品一覧</span><i>→</i><span>カテゴリ・並び替え</span><i>→</i><span>検索</span><i>→</i><span>作品詳細</span><i>→</i><span>クリエイタープロフィール</span>', v3t:'購入・決済・ポイントチャージ', v3f:'<span>カート</span><span>Toss Payments（ウォン）・Stripe（円）</span><span>サーバー側で決済金額を再検証</span><span>ポイントチャージ・ボーナス付与</span><span>ポイント決済</span>', v3l:'<span>カート</span><i>→</i><span>決済</span><i>→</i><span>決済完了</span><i>→</i><span>ポイントチャージ</span><i>→</i><span>ポイントで購入</span>', v4t:'購入確定・キャンセル・レビュー', v4f:'<span>初回ダウンロード＝購入確定</span><span>確定前の注文キャンセル（決済取消）</span><span>レビューの作成・編集</span>', v4l:'<span>購入履歴</span><i>→</i><span>ダウンロード</span><i>→</i><span>購入確定</span><i>→</i><span>注文キャンセル</span><i>→</i><span>レビュー作成</span>', v5t:'通報・お問い合わせ・通知', v5f:'<span>作品の通報</span><span>1:1お問い合わせ</span><span>通知の確認・既読処理</span>', v5l:'<span>作品詳細</span><i>→</i><span>通報</span><i>→</i><span>お問い合わせ作成</span><i>→</i><span>通知を確認</span>', v6t:'クリエイター申請', v6f:'<span>クリエイター申請フォーム</span><span>申請状況の表示（管理者の審査待ち）</span>', v6l:'<span>マイページ</span><i>→</i><span>クリエイター申請</span><i>→</i><span>申請フォーム入力</span><i>→</i><span>審査待ち</span>', v7t:'作品登録・販売統計・精算', v7f:'<span>作品登録（サムネイル・プレビュー・販売ファイル）</span><span>作品の編集・非公開</span><span>販売統計</span><span>手数料10%を引いた精算</span><span>出金申請（1万ウォン以上）</span>', v7l:'<span>作品登録</span><i>→</i><span>作品編集</span><i>→</i><span>販売統計</span><i>→</i><span>精算履歴</span><i>→</i><span>出金申請</span>', v8t:'管理者機能', v8f:'<span>ダッシュボード</span><span>クリエイター審査</span><span>会員・作品管理</span><span>取引・精算履歴</span><span>出金申請の処理</span><span>通報・レビュー管理</span><span>お問い合わせ回答・お知らせ管理</span><span>操作履歴</span>', v8l:'<span>ダッシュボード</span><i>→</i><span>クリエイター審査</span><i>→</i><span>会員・作品</span><i>→</i><span>取引・精算</span><i>→</i><span>出金・通報・レビュー</span><i>→</i><span>お問い合わせ・お知らせ</span><i>→</i><span>操作履歴</span>', v9t:'退会', v9f:'<span>会員退会</span><span>退会済みアカウントのログイン制限</span>', v9l:'<span>マイページ</span><i>→</i><span>退会</span><i>→</i><span>ログアウト</span><i>→</i><span>再ログイン → 失敗</span>',
 
+    // 01 전체 구조
+    t1:'全体の構成',
+    archL:'Spring Boot の基本的な構成(画面 → コントローラー → サービス → DB)に沿って作り、決済会社とやり取りするコードだけを <code>payment</code> フォルダにまとめました。そのおかげで、注文や返金のコードは「どの決済会社か」を気にしなくて済みます。',
+    l1:'画面 (Thymeleaf 54画面 + Toss の決済画面)', l2:'ログイン・ページごとの権限チェック', l3:'リクエストを受けて、適切な処理につなぐ (20個)', l4:'実際の処理ルール (26個)', l5:'決済会社とのやり取り (Toss・Stripe)', l6:'SQLの実行 (MyBatis、19個)', l7:'データの保存 (19テーブル)',
+    d1t:'SQLを直接書く MyBatis を選んだ理由', d1d:'残高を減らしたり注文の状態を変えたりする処理が多いので、実際にどんなSQLが動くのかを目で確かめられる方が理解しやすかったからです。',
+    d2t:'決済会社ごとのコードは一か所に', d2d:'Toss と Stripe は使い方が違うのでクラスを分け、どちらにもある「決済のキャンセル」だけ同じ名前にそろえました。返金のコードはどの会社かを知らなくても動きます。',
+    d3t:'ポイント還元のルールはひとつのファイルだけで', d3d:'還元率を <code>ChargePolicy</code> の一か所で管理しているので、数字をひとつ変えるだけで画面の表と実際に付与されるポイントが一緒に変わります。',
+    d4t:'パスワードや決済キーは GitHub に上げない', d4d:'DBのパスワードと決済キーは、環境変数か、Git に上がらない設定ファイルからだけ読み込みます。',
+
+    // 02 결제 흐름
+    t2:'決済はこう流れます',
+    payL:'Toss と Stripe は決済の仕組みが少し違います。Toss は決済画面から戻ってきた後、こちらのサーバーが<b>「この決済を承認してください」</b>ともう一度お願いし、Stripe はサーバーが<b>先に決済ページを作り</b>、戻ってきた後に決済内容を照会して確認します。★ は金額が合っているかを確認する場所です。',
+    tossT:'Toss Payments <span class="pg" style="background:var(--mint-soft)">ウォン</span>', jpy:'円',
+    acB:'ブラウザ', acK:'Kobo サーバー', acT:'Toss',
+    ta1:'注文画面を開く', ta2:'注文番号を発行', ta3:'決済画面を開く', ta4:'決済完了 → 戻る', ta5:'決済結果を渡す',
+    ta6:'★ DBの価格で金額を再計算<br>→ 決済金額と同じか比べる', ta7:'決済の承認をお願い', ta7r:'承認完了', ta8:'注文を保存・ポイントを差し引き<br>・カートを空にする',
+    sb1:'円の決済を開始', sa1:'金額を再計算 → 検証用固定レート換算<br>（10KRW＝1JPY、最小50JPY）', sa2:'決済ページを作る', sb2:'ページのURL', sb3:'決済ページへ移動', sa3:'決済内容を照会',
+    sa4:'★ 決済されたか<br>★ 注文番号が同じか<br>★ 円の金額が合っているか', sa5:'返金に使う決済番号(pi_…)と<br>一緒に注文を保存',
+    gwT:'決済会社が違っても、同じ方法でキャンセル',
+    cap1:'キャンセルの方法を同じ名前にそろえたので、返金のコードは決済番号を見るだけで、正しい会社にキャンセルをお願いできます。',
+    cap2:'ウォンを円に換算するとき、Stripe のルール(小数なし、最低50円)を守るようにしました。',
+    pointOnly:'ポイントで全額支払う場合(お支払い金額0ウォン)は、決済会社を通さずにすぐ注文を保存します。ポイントチャージも、上の決済コードをそのまま使い回しています。',
+
+    // 03 데이터 저장
+    t3:'お金に関わるデータはこう保存します',
+    dataL:'19テーブルのうち、お金に関わる6つです。会員のポイントと精算残高は <code>member</code> テーブルに持たせ、残高が変わるたびに<b>なぜ変わったのか(注文・精算・チャージ・出金申請)</b>の記録が必ず残るようにしました。',
+    eMember:'会員', eRole:'一般・販売者・管理者', ePoint:'保有ポイント', eBal:'精算残高', eStatus:'正常・停止・退会',
+    eOrders:'注文', eBuyer:'購入者', eUid:'注文一意キー', eTx:'PG取引ID', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
+    eItem:'注文商品', eOrd:'どの注文か', ePrd:'どの作品か', eSel:'販売者', ePrice:'購入時の価格', eIst:'決済・確定・キャンセル',
+    eSettle:'精算', eOne:'商品1件につき1回', eFee:'販売価格・手数料・受取額', eRev:'返金時に記録',
+    ePayout:'出金申請', eReq:'申請額', ePst:'申請・出金・差し戻し', eAdm:'処理した管理者',
+    eCharge:'ポイントチャージ', eWho:'チャージした人', eIdem:'二重チャージ防止', ePay:'決済額', eBonus:'基本・還元ポイント',
+    relLine:'<span>PK = 固有の番号</span><span>FK = 他のテーブルとつながる</span><span>UQ = 同じ値は登録不可</span><span><i class="swatch"></i>強調表示 ＝ 残高・ステータス列</span>',
+    dataMore:'残りの13テーブルは、作品・カート・レビュー・通報・お問い合わせ・お知らせ・通知・フォローなどです。全体はデータベース設計書と ERD にあります。',
+
+    // 04 상태 변화
+    t4:'注文の状態はこう変わります',
+    stateL:'状態は決まった順番でしか変わらないようにしました。たとえば「決済済み」の注文だけを「キャンセル」にできるので、同じ注文が二重にキャンセルされたり、キャンセル済みの注文がまた確定したりすることはありません。',
+    smItem:'注文商品', smSettle:'精算', smPay:'出金申請',
+    stPaid:'決済済み', stConf:'購入確定', stCan:'キャンセル', stSet:'精算済み', stRev:'精算を回収', stReq:'申請中', stDone:'出金完了', stRej:'差し戻し',
+    tr1:'初めてダウンロード', tr2:'購入者がキャンセル', tr3:'管理者が返金', tr4:'購入が確定したら', tr5:'管理者が返金', tr6:'振込完了', tr7:'差し戻し + 残高を戻す',
+    n1t:'購入者のキャンセルと管理者の返金は別もの', n1d:'購入者がキャンセルできるのはダウンロードする前までです。管理者はダウンロード後でも返金でき、その場合は販売者にすでに積み立てられた精算金も取り戻します。',
+    n2t:'販売者にお金が届くまで', n2d:'購入が確定すると、販売価格から手数料10%を引いた金額が販売者の残高に積み立てられます。販売者は1万ウォンから出金を申請でき、申請した瞬間にその金額を残高から先に差し引いておきます。',
+
+    // 05 금액 지키기
+    t5:'金額を間違えないための4つの工夫',
+    ccL:'決済の機能は、普段はうまく動いても、<b>再読み込みやボタンの二度押し、決済会社からの応答の失敗</b>といった場面で問題が起きやすいものです。それぞれの場面でどう防いだかをまとめました。',
+    b1:'二重処理の防止', c1t:'決済完了の画面を再読み込みしたら?', c1d:'同じ決済でポイントが二重に入ってしまう可能性があります。そこで三重に防ぎました。',
+    c1g1:'処理する前に、すでに処理した決済かを先に確認', c1g2:'DBでも、同じ注文番号は二度保存できないように設定', c1g3:'ほぼ同時に2回届いても、2回目はポイントを付与しない', c1g4:'別アカウントの注文番号で要求された場合は遮断',
+    b2:'処理の順番', c2t:'返金の途中でエラーが起きたら?', c2d:'決済会社に送ったキャンセルのお願いは取り消せません。そこで、DBの処理を先に全部終えてから、決済会社へのキャンセルは<b>一番最後</b>にお願いします。途中で失敗すると、DBの処理はすべて元に戻ります(ロールバック)。',
+    c2g1:'返金中の注文は、他のリクエストが触れないようにロック', c2g2:'「決済済み」の注文だけを「キャンセル」に変更', c2g3:'精算金の回収・ポイントの返却・記録・通知', c2g4:'最後に決済会社へキャンセルをお願い',
+    b3:'同時リクエスト', c3t:'残高より多く出金を申請したら?', c3d:'「残高の確認」と「残高を減らす」を別々に行うと、その間に別のリクエストが割り込めます。そこでSQLひとつで<b>「残高が足りるときだけ減らす」</b>ようにしました。',
+    c3g1:'残高が足りなければ何も変わらずエラー', c3g2:'管理者の処理も「申請中」のときだけ', c3g3:'管理者2人が同時に押しても反映は1回だけ',
+    b4:'決済金額の再検証', c4t:'画面で金額を書き換えて送ったら?', c4d:'ブラウザから送られる金額は誰でも書き換えられます。そこでサーバーが<b>DBの価格で計算し直し</b>、その値と違えば決済を進めません。',
+    c4g1:'DBの価格で合計を再計算・販売中でない作品は拒否', c4g2:'自分の作品・購入済みの作品は買えない', c4g3:'使うポイントは、持っているポイントと商品合計以下', c4g4:'チャージは1,000ウォン単位、1,000〜500,000ウォン',
+
+    // 06 보안
+    t6:'セキュリティ', secL:'「必要な人に、必要なものだけが見えるように」を基準に作りました。',
+    thA:'項目', thB:'どうしたか',
+    sa:'ページのアクセス権限', sad:'クリエイターのページはクリエイターだけ、管理者のページは管理者だけが入れます。販売ファイルが入ったフォルダは誰にも公開していません。',
+    sb:'ファイルのダウンロード', sbd:'販売ファイルはURLで直接開けず、サーバーが「この人が買った作品か」を確認してからだけ渡します。',
+    sc:'画像のアップロード', scd:'5MBまでアップロードできます。ファイル名(.jpg など)だけを信用せず、ファイルの中身を直接確認して本物の画像かを調べ、保存するときは重ならない新しい名前を付けます。',
+    sd:'パスワードの再設定', sdd:'メールでワンタイムリンクを送ります。DBにはリンクの値をそのまま置かず、変換した値(ハッシュ)だけを保存し、時間が過ぎるか一度使うと二度と使えません。',
+    se:'停止された会員', sed:'ログインしている間も、リクエストのたびに会員の状態を確認するので、管理者が停止するとすぐにログアウトされます。',
+    sf:'管理者の作業記録', sfd:'返金・出金・停止などの作業は、誰が・何を・なぜ行ったかを記録に残します。返金するときは理由の入力が必須です。',
+    sg:'パスワード・キーの管理', sgd:'会員のパスワードは暗号化(BCrypt)して保存し、DBのパスワードや決済キーは GitHub に上がらない場所に置いています。',
+
+    // 07 한·일 지원
+    t7:'韓国語・日本語への対応',
+    i18nL:'韓国はウォン、日本は円で決済するので、画面も2つの言語で作りました。右上のボタンでいつでも切り替えられます。',
+    i1t:'翻訳の文言はひとつのファイルで', i1d:'いくつもの画面に散らばっていた翻訳の文言(約780個)を <code>kobo-i18n.js</code> ひとつにまとめました。金額が入る文は言語によって語順が違うので、<code>{amount}</code> のような空欄を用意して埋めています。',
+    i2t:'サーバーからの案内も同じ言語で', i2d:'選んだ言語を Cookie に保存し、サーバーも同じ Cookie を読むので、サーバーが送る案内の文言も画面と同じ言語で表示されます。',
+    i3t:'エラーメッセージも翻訳', i3d:'サーバーでエラーが起きたら、文章の代わりに <code>pc.err.amount</code> のような「文言の名前」を送り、画面が今の言語に合った文章に置き換えて表示します。',
+
+    // 08 문제 해결
+    t8:'つまずいた問題と解決', lbP:'問題', lbC:'原因', lbS:'解決',
+    i1:'Toss決済画面が開きませんでした', i1p:'決済ボタンを押すと、決済画面の代わりに「INVALID_PARAMETERS」というエラーが出ました。', i1c:'旧バージョン(v1)で使っていた <code>windowTarget: "popup"</code> の設定が残っていましたが、新しいバージョン(v2)ではこの値が使えませんでした。', i1s:'その設定を消して標準の方法で決済画面を開き、決済が終わったら成功・失敗のページに戻るようにしました。',
+    i2:'再読み込みするとポイントがまた入る可能性がありました', i2p:'決済完了のページを再読み込みすると、同じ決済でポイントがもう一度付与される可能性がありました。', i2c:'「承認 → 付与」だけで、すでに処理した決済かを確かめる段階がありませんでした。', i2s:'処理の前に先に確認し、DBでも同じ注文番号が二度保存されないように防ぎました。(05 参照)',
+    i3:'返金中にエラーが出るとデータがずれる可能性がありました', i3p:'PG側の取消成功後にDB更新が失敗すると、状態が不整合になる恐れがありました。', i3c:'決済会社に送ったお願いは、DBのように元に戻す(ロールバック)ことができません。', i3s:'決済会社へのキャンセルのお願いを一番最後に移し、処理中の注文はロックして他のリクエストが触れないようにしました。',
+    i4:'言語を切り替えると画面がぶれていました', i4p:'韓国語と日本語を切り替えるたびに、文字の大きさや行の間隔が少しずつ変わっていました。', i4c:'使っていた日本語フォント(Noto Sans JP)にハングルがなく、韓国語だけ別のフォントで表示されていました。', i4s:'ハングルと日本語の両方が入った Pretendard JP フォントに統一しました。',
+
+    // 09 돌아보며
+    t9:'振り返り — 学んだことと、これから',
+    limL:'ひとりで最初から最後まで作ってみて、できるようになったことと同じくらい、まだ知らないことも多いと気づきました。作りながら学んだこと、今のコードで心残りな点、これから勉強して作ってみたいことを正直に書いておきます。',
+    lrT:'作りながら学んだこと',
+    lr1:'決済は「成功画面」で終わりではありませんでした', lr1d:'最初は決済画面から成功で戻ってくれば終わりだと思っていました。再読み込み一回でポイントが二重に入り得ると知ってから、サーバーが自分で確認した結果だけを信じることにしました。',
+    lr2:'順番ひとつでデータがずれることがありました', lr2d:'返金機能を作りながら、決済会社に送ったお願いは取り消せないことを初めて知りました。何を先に処理すべきか、初めて深く考えた経験でした。',
+    lr3:'詰まったらまず公式ドキュメントを見ます', lr3d:'Toss の決済画面のエラーでブログ記事ばかり見てしばらく迷った末、公式ドキュメントのバージョンごとの変更点で答えを見つけました。それ以来、まずドキュメントを確認する習慣がつきました。',
+    lr4:'読み直して初めて見えるものがありました', lr4d:'ポートフォリオ用に設計書をまとめる中で、テーブル同士のつながりの設定(FK)が抜けている所など、作るときに見落としていた点に気づきました。作って終わりにせず、振り返る時間が必要だと感じました。',
+    fxT:'今後の改善点', nowL:'現状', nextL:'改善方針',
+    L1a:'テストコードがほとんどありません', L1b:'決済・返金はテスト用のキーで実際に操作して確認しました。', L1c:'JUnit 5・Mockitoによる決済・返金コアロジックの単体テスト作成', L1d:'本物の決済会社の代わりにテスト用のオブジェクトを使い、二重決済・金額の不一致・返金失敗などのケースをテストで確認できるようにする予定です。',
+    L2a:'CSRF 保護をオフにしています', L2b:'他のサイトからこっそりリクエストを送る攻撃を防ぐ機能ですが、開発中にフォーム送信がブロックされたので、ひとまずオフにしています。', L2c:'仕組みを理解したうえで再び有効化', L2d:'Spring Security がどう動くかを勉強してからオンに戻し、決済会社から戻ってくるURLなど本当に必要な所だけを例外にします。',
+    L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
+    L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接通知する仕組み(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにする予定です。',
+    L5a:'為替レートが固定値(10ウォン = 1円)です', L5b:'実際のレートとずれがあり、決済したときのレートも残りません。', L5c:'為替APIとの連携', L5d:'決済時のレートを注文と一緒に保存し、返金時にも同じ値を使う予定です。',
+    stdT:'これから勉強したいこと・作ってみたいもの',
+    sd1:'勉強すること', sd1a:'テストコード (JUnit 5、Mockito)', sd1b:'JPA — 同じ機能を MyBatis と比べてみる', sd1c:'Docker とクラウドへのデプロイ (AWS)', sd1d:'Webhook、同時に届くリクエストのテスト',
+    sd2:'Kobo に加えてみたい機能', sd2a:'注文の中の一部の作品だけを返金', sd2b:'クリエイターが作る割引クーポン', sd2c:'毎月自動で決済される支援(サブスク)', sd2d:'タグで探せる検索',
+    closing:'Kobo はここで終わったプロジェクトではなく、これからも直していくプロジェクトです。上のリストをひとつずつ消していく過程も GitHub に残していきます。'
+  };
+  var KO_TITLE = document.title, JA_TITLE = 'Kobo — 韓・日決済のデジタル作品マーケット ポートフォリオ';
   var nodes = document.querySelectorAll('[data-i18n]');
   var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
   nodes.forEach(function(n){ n._ko = n.innerHTML; });
-  ariaNodes.forEach(function(n){ n._koAria = n.getAttribute('aria-label'); });
-
-  var lang = 'ko';
-  function t(ko, ja){ return lang === 'ja' ? ja : ko; }
+  ariaNodes.forEach(function(n){ n._ko = n.getAttribute('aria-label'); });
 
   function setLang(l){
-    lang = (l === 'ja') ? 'ja' : 'ko';
+    var lang = l === 'ja' ? 'ja' : 'ko';
     document.documentElement.lang = lang;
     document.title = lang === 'ja' ? JA_TITLE : KO_TITLE;
-    nodes.forEach(function(n){
-      var k = n.getAttribute('data-i18n');
-      n.innerHTML = (lang === 'ja' && JA[k] != null) ? JA[k] : n._ko;
-    });
-    ariaNodes.forEach(function(n){
-      var k = n.getAttribute('data-i18n-aria');
-      n.setAttribute('aria-label', (lang === 'ja' && JA[k] != null) ? JA[k] : n._koAria);
-    });
-    document.querySelectorAll('.lang button').forEach(function(b){
-      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-    });
+    nodes.forEach(function(n){ var k = n.dataset.i18n; n.innerHTML = (lang === 'ja' && JA[k] != null) ? JA[k] : n._ko; });
+    ariaNodes.forEach(function(n){ var k = n.dataset.i18nAria; n.setAttribute('aria-label', (lang === 'ja' && JA[k] != null) ? JA[k] : n._ko); });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     try { localStorage.setItem('kobo_pf_lang', lang); } catch (e) {}
-    renderSim(); renderCharge();
   }
+  document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.lang); }); });
 
-  document.querySelectorAll('.lang button').forEach(function(b){
-    b.addEventListener('click', function(){ setLang(b.dataset.lang); });
-  });
-
-  /* ------------------------------------------------------------------
-     숫자 표기
-     ------------------------------------------------------------------ */
-  function n(v){ return Number(v).toLocaleString('en-US'); }
-  function won(v){ return n(v) + t('원','ウォン'); }
-
-  /* ------------------------------------------------------------------
-     주문서 시뮬레이터 — OrderService / StripePaymentGateway 와 같은 규칙
-     ------------------------------------------------------------------ */
-  var OWNED = 6000, KRW_PER_JPY = 10, JPY_MIN = 50;
-  var itemsEl = document.getElementById('items');
-  var ptEl = document.getElementById('pt');
-
-  function toJpy(krw){ return Math.max(JPY_MIN, Math.round(krw / KRW_PER_JPY)); }
-
-  function renderSim(){
-    var total = 0;
-    itemsEl.querySelectorAll('input:checked').forEach(function(i){ total += +i.value; });
-    var maxPt = Math.min(OWNED, total);
-    ptEl.max = maxPt;
-    if (+ptEl.value > maxPt) ptEl.value = maxPt;
-    var used = +ptEl.value;
-    var pay = total - used;
-    var region = document.querySelector('input[name="region"]:checked').value;
-
-    document.getElementById('ptOut').textContent = n(used) + 'P';
-    document.getElementById('sumOut').textContent = n(total) + 'P';
-    document.getElementById('ptOut2').textContent = '−' + n(used) + 'P';
-
-    var pg, amount, checks;
-    if (total === 0) {
-      pg = t('작품을 골라 주세요','作品を選んでください'); amount = '—'; checks = [];
-    } else if (pay === 0) {
-      pg = t('포인트 전액 결제 · PG 호출 없음','ポイント全額決済・PG呼び出しなし');
-      amount = '0' + t('원','ウォン');
-      checks = [t('보유 포인트 ≥ 사용 포인트','保有ポイント ≥ 利用ポイント'), t('사용 포인트 ≤ 상품 합계','利用ポイント ≤ 商品合計'), t('거래 키 POINT_ONLY_* 로 저장','取引キー POINT_ONLY_* で保存')];
-    } else if (region === 'JP') {
-      var jpy = toJpy(pay);
-      pg = 'Stripe · JPY <small style="color:var(--ink-soft)">(' + won(pay) + ')</small>';
-      amount = '¥' + n(jpy);
-      checks = [t('세션 결제 상태 = paid','セッションの決済状態 = paid'), t('세션 주문번호 = 서버 주문번호','セッションの注文番号 = サーバーの注文番号'), t('세션 엔화 합계 = ¥' + n(jpy),'セッションの円建て合計 = ¥' + n(jpy))];
-      if (Math.round(pay / KRW_PER_JPY) < JPY_MIN) checks.push(t('최소 결제 50엔으로 보정됨','最低決済額50円に切り上げ'));
-    } else {
-      pg = 'Toss Payments · KRW';
-      amount = won(pay);
-      checks = [t('DB 기준 상품 합계 재계산','DB基準で商品合計を再計算'), t('요청 금액 = ' + won(pay) + ' 일치 확인','リクエスト金額 = ' + won(pay) + ' を照合'), t('Confirm API 승인 후 주문 저장','Confirm API の承認後に注文を保存')];
-    }
-    document.getElementById('pgOut').innerHTML = pg;
-    document.getElementById('payOut').textContent = amount;
-    document.getElementById('checks').innerHTML = checks.map(function(c){ return '<li>' + c + '</li>'; }).join('');
-  }
-  itemsEl.addEventListener('change', renderSim);
-  ptEl.addEventListener('input', renderSim);
-  document.querySelectorAll('input[name="region"]').forEach(function(r){ r.addEventListener('change', renderSim); });
-
-  /* ------------------------------------------------------------------
-     충전 적립 계산기 — ChargePolicy 와 같은 값
-     ------------------------------------------------------------------ */
-  var MIN = 1000, MAX = 500000, UNIT = 1000;
-  var TIERS = [[3000,1],[5000,2],[10000,3],[30000,5],[50000,7],[100000,10]];
-  var PRESETS = [3000,5000,10000,30000,50000,100000];
-  var chgEl = document.getElementById('chg');
-
-  function rateFor(a){ var r = 0; TIERS.forEach(function(x){ if (a >= x[0]) r = x[1]; }); return r; }
-  function bonusFor(a){ return Math.floor(a * rateFor(a) / 100); }
-
-  var presetsEl = document.getElementById('presets');
-  PRESETS.forEach(function(p){
-    var b = document.createElement('button');
-    b.type = 'button'; b.dataset.v = p;
-    b.addEventListener('click', function(){ chgEl.value = p; renderCharge(); });
-    presetsEl.appendChild(b);
-  });
-
-  function renderCharge(){
-    presetsEl.querySelectorAll('button').forEach(function(b){ b.textContent = '+' + n(b.dataset.v); });
-    var a = Math.floor(+chgEl.value || 0);
-    var ok = a >= MIN && a <= MAX && a % UNIT === 0;
-    var err = document.getElementById('chgErr');
-    var rate = ok ? rateFor(a) : 0;
-    if (!ok) {
-      err.textContent = t('1,000원 단위로 1,000 ~ 500,000원 사이만 충전할 수 있어요.','1,000ウォン単位で、1,000〜500,000ウォンの範囲でチャージできます。');
-      document.getElementById('chgDetail').textContent = '—';
-      document.getElementById('chgOut').textContent = '—';
-    } else {
-      err.textContent = '';
-      var bonus = bonusFor(a);
-      document.getElementById('chgDetail').textContent = n(a) + 'P + ' + t('적립','還元') + ' ' + n(bonus) + 'P (' + rate + '%)';
-      document.getElementById('chgOut').textContent = n(a + bonus) + 'P';
-    }
-    var activeTier = -1;
-    TIERS.forEach(function(x, i){ if (ok && a >= x[0]) activeTier = i; });
-    document.getElementById('tiers').innerHTML = TIERS.map(function(x, i){
-      var get = x[0] + Math.floor(x[0] * x[1] / 100);
-      return '<tr' + (i === activeTier ? ' class="on"' : '') + '><td>' + won(x[0]) + ' ' + t('이상','以上') + '</td><td>' + x[1] + '%</td><td>' + n(get) + 'P</td></tr>';
-    }).join('');
-  }
-  chgEl.addEventListener('input', renderCharge);
-
-  /* 처음 언어: ?lang=ja > 저장된 값 > 브라우저 언어 */
   var start = 'ko';
   try {
     var q = new URLSearchParams(location.search).get('lang');
@@ -923,7 +1118,56 @@ footer{margin-top:110px;border-top:1.5px solid var(--ink);background:var(--surfa
     else if ((navigator.language || '').toLowerCase().indexOf('ja') === 0) start = 'ja';
   } catch (e) {}
   setLang(start);
+
+  /* 목차: 지금 읽는 섹션 표시 */
+  /* 목차: 사이드와 상단 메뉴가 같은 목록을 써요. 지금 읽는 섹션을 둘 다 표시해요. */
+  var links = document.querySelectorAll('.navlist a');
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    if (id === 'top') return;
+    (map[id] = map[id] || []).push(a);
+  });
+  var ids = Object.keys(map);
+  var current = null, ticking = false;
+  function update(){
+    ticking = false;
+    var found = null;
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 120) found = id;
+    });
+    if (found === current) return;
+    current = found;
+    links.forEach(function(a){ a.classList.remove('on'); a.removeAttribute('aria-current'); });
+    (map[found] || []).forEach(function(a){ a.classList.add('on'); a.setAttribute('aria-current', 'true'); });
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+
+  var btn = document.querySelector('.menu-btn');
+  var menu = document.getElementById('menu');
+  function setMenu(open){
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); setMenu(menu.hidden); });
+  menu.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', function(e){ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); } });
 })();
+
+// 시연 영상: 썸네일을 누르면 그 자리에서 재생
+document.querySelectorAll('.vthumb').forEach(function(b){
+  b.addEventListener('click', function(){
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0';
+    f.title = b.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    b.replaceWith((function(){ var w = document.createElement('div'); w.className = 'vthumb'; w.appendChild(f); return w; })());
+  });
+});
 </script>
 </body>
 </html>
