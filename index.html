@@ -489,15 +489,6 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
     <div class="stat"><b>4</b><span data-i18n="s6">사용자 유형<small class="sub2">비회원·일반·판매자·관리자</small></span></div>
   </div>
 
-  <div class="keypoints">
-    <p class="keypoints__t" data-i18n="kpT">핵심 3줄</p>
-    <ol>
-      <li><b data-i18n="kp1t">결제 금액은 서버가 다시 계산합니다</b><span data-i18n="kp1">브라우저가 보낸 금액은 믿지 않고 DB 가격으로 재계산해 PG 승인 금액과 비교합니다. 포인트 충전은 <code>merchant_uid</code> UNIQUE 제약으로 멱등하게 처리합니다.</span><a href="#cc">05 →</a></li>
-      <li><b data-i18n="kp2t">취소·환불은 잠그고, PG 취소는 마지막에</b><span data-i18n="kp2"><code>SELECT … FOR UPDATE</code>(비관적 락) → 조건부 UPDATE(0건이면 중단) → 정산 회수·포인트 복구 → PG 취소. PG가 실패하면 DB 작업 전체가 롤백됩니다.</span><a href="#cc">05 →</a></li>
-      <li><b data-i18n="kp3t">찾은 문제는 테스트로 고정했습니다</b><span data-i18n="kp3">새로고침 이중 적립, 환불 순서, 동시 주문의 포인트 차감처럼 실제로 찾은 문제를 JUnit 5 · Mockito 단위 테스트 36개로 확인합니다.</span><a href="#issues">08 →</a></li>
-    </ol>
-  </div>
-
 </div>
 
 
@@ -511,6 +502,15 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
     <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d"><em class="dq">어떻게 움직이나:</em>전체 구조, 페이지별 권한, 처리 순서</span><i>→</i></a>
     <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d"><em class="dq">무엇을 저장하나:</em>19개 테이블과 각 항목의 뜻</span><i>→</i></a>
     <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d"><em class="dq">테이블끼리 어떻게 연결되나:</em>핵심 테이블 8개의 연결을 그림으로 정리</span><i>→</i></a>
+  </div>
+
+  <div class="keypoints">
+    <p class="keypoints__t" data-i18n="kpT">핵심 3줄</p>
+    <ol>
+      <li><b data-i18n="kp1t">결제 금액은 서버가 다시 계산합니다</b><span data-i18n="kp1">브라우저가 보낸 금액은 믿지 않고 DB 가격으로 재계산해 PG 승인 금액과 비교합니다. 포인트 충전은 <code>merchant_uid</code> UNIQUE 제약으로 멱등하게 처리합니다.</span><a href="#cc">05 →</a></li>
+      <li><b data-i18n="kp2t">취소·환불은 잠그고, PG 취소는 마지막에</b><span data-i18n="kp2"><code>SELECT … FOR UPDATE</code>(비관적 락) → 조건부 UPDATE(0건이면 중단) → 정산 회수·포인트 복구 → PG 취소. PG가 실패하면 DB 작업 전체가 롤백됩니다.</span><a href="#cc">05 →</a></li>
+      <li><b data-i18n="kp3t">찾은 문제는 테스트로 고정했습니다</b><span data-i18n="kp3">새로고침 이중 적립, 환불 순서, 동시 주문의 포인트 차감처럼 실제로 찾은 문제를 JUnit 5 · Mockito 단위 테스트 36개로 확인합니다.</span><a href="#issues">08 →</a></li>
+    </ol>
   </div>
 
   <h3 class="sub" data-i18n="demoT">시연 영상</h3>
