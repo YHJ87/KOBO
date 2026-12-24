@@ -485,7 +485,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
     <div class="stat"><b>19</b><span data-i18n="s2">DB 테이블</span></div>
     <div class="stat"><b>93</b><span data-i18n="s3">기능 URL</span></div>
     <div class="stat"><b>26</b><span data-i18n="s4">서비스 클래스</span></div>
-    <div class="stat"><b>36</b><span data-i18n="s5">단위 테스트</span></div>
+    <div class="stat"><b>45</b><span data-i18n="s5">단위 테스트</span></div>
     <div class="stat"><b>4</b><span data-i18n="s6">사용자 유형<small class="sub2">비회원·일반·판매자·관리자</small></span></div>
   </div>
 
@@ -509,7 +509,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
     <ol>
       <li><b data-i18n="kp1t">결제 금액은 서버가 다시 계산합니다</b><span data-i18n="kp1">브라우저가 보낸 금액은 믿지 않고, DB 가격으로 다시 계산해서 결제 금액과 비교합니다. 같은 충전이 두 번 들어와도 주문번호(<code>merchant_uid</code>)에 UNIQUE를 걸어 한 번만 처리합니다.</span><a href="#cc">05 →</a></li>
       <li><b data-i18n="kp2t">취소·환불은 DB 먼저, 결제 취소는 마지막에</b><span data-i18n="kp2">주문을 잠그고(<code>SELECT … FOR UPDATE</code>), ‘결제 완료’일 때만 취소로 바꾼 뒤 정산과 포인트를 되돌리고, 마지막에 결제를 취소합니다. 결제 취소가 실패하면 앞의 DB 작업은 전부 되돌아갑니다(롤백).</span><a href="#cc">05 →</a></li>
-      <li><b data-i18n="kp3t">찾은 문제는 테스트로 고정했습니다</b><span data-i18n="kp3">새로고침하면 포인트가 두 번 들어가는 문제, 환불 순서, 동시에 주문할 때의 포인트 차감처럼 실제로 찾은 문제를 단위 테스트(JUnit 5 · Mockito) 36개로 확인합니다.</span><a href="#issues">08 →</a></li>
+      <li><b data-i18n="kp3t">찾은 문제는 테스트로 고정했습니다</b><span data-i18n="kp3">환불 순서, 주문할 때의 포인트 차감, Stripe 완료 주소가 다시 불릴 때의 잘못된 환불처럼 실제로 찾은 문제를 단위 테스트(JUnit 5 · Mockito)로 남겼습니다.</span><a href="#issues">08 →</a></li>
     </ol>
   </div>
 
@@ -656,10 +656,10 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
         <div class="msg r c13"><span data-i18n="ta3">결제창 열기</span><i></i></div>
         <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
         <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
-        <div class="self" data-i18n="ta6">★ DB 가격으로 금액 다시 계산<br>→ 결제 금액과 같은지 비교</div>
+        <div class="self" data-i18n="ta6">★ DB 가격으로 금액 다시 계산<br>→ 결제 금액과 같은지 비교<br>→ 포인트 먼저 차감</div>
         <div class="msg r c23 key"><span data-i18n="ta7">결제 승인 요청</span><i></i></div>
         <div class="msg ret l c23"><span data-i18n="ta7r">승인 완료</span><i></i></div>
-        <div class="self" data-i18n="ta8">주문 저장 · 포인트 차감<br>· 장바구니 비우기</div>
+        <div class="self" data-i18n="ta8">주문 저장 · 장바구니 비우기<br>(저장 실패 시 결제 자동 취소)</div>
       </div>
     </div>
 
@@ -675,8 +675,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
         <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
         <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
         <div class="msg r c23 key"><span data-i18n="sa3">결제 내역 조회</span><i></i></div>
-        <div class="self" data-i18n="sa4">★ 결제가 됐는지<br>★ 주문번호가 같은지<br>★ 엔화 금액이 맞는지</div>
-        <div class="self" data-i18n="sa5">환불에 쓸 결제 번호(pi_…)와<br>함께 주문 저장</div>
+        <div class="self" data-i18n="sa4">★ 결제가 됐는지<br>★ 주문번호가 같은지<br>★ 엔화 금액이 맞는지<br>★ 환불된 결제가 아닌지</div>
+        <div class="self" data-i18n="sa5">결제 번호(pi_…)와 주문 저장<br>→ 포인트 차감<br>(실패 시 결제 자동 취소)</div>
       </div>
     </div>
   </div>
@@ -932,7 +932,7 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#5</span> <span data-i18n="i5">구매자 취소만 순서가 반대였어요</span></summary>
+      <summary><span class="q">#4</span> <span data-i18n="i5">구매자 취소만 순서가 반대였어요</span></summary>
       <div class="issue__body">
         <div><b data-i18n="lbP">문제</b><span data-i18n="i5p">구매자 취소는 PG 취소를 먼저 부르고 DB를 나중에 바꿨습니다. 행 잠금도 없어서 포인트 전액 결제 주문을 동시에 두 번 취소하면 포인트가 두 번 돌아올 수 있었고, 주문할 때 포인트 차감 결과(0건)도 확인하지 않았습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i5c">관리자 환불에만 적용한 순서·잠금을 구매자 취소와 주문에는 적용하지 않았습니다. 코드 리뷰에서 지적받고 알았습니다.</span></div>
@@ -940,7 +940,15 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#4</span> <span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
+      <summary><span class="q">#5</span> <span data-i18n="i6">자동 환불이 멀쩡한 주문까지 환불했어요</span></summary>
+      <div class="issue__body">
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i6p">주문 저장이 실패하면 결제를 자동 취소하게 했더니, Stripe 완료 주소가 두 번 불릴 때 두 번째 요청이 ‘저장 실패’로 처리돼 이미 끝난 주문의 결제까지 환불될 수 있었습니다. 반대로 결제하는 사이 작품이 판매 중지되면 주문도 환불도 되지 않았습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i6c">‘이미 처리된 요청(중복)’과 ‘진짜 실패’를 같은 예외로 다뤘고, 주문을 만들기 전 확인 단계는 자동 취소 범위에 들어 있지 않았습니다. 이것도 코드 리뷰에서 알았습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i6s">주문번호(<code>merchant_uid</code>)로 이미 저장된 주문이면 그대로 돌려주고, 진짜 실패일 때만 환불합니다. 같은 회원의 완료 요청은 회원 행을 잠가 하나씩 처리하고, 환불된 결제나 포인트 충전용 결제는 다시 쓸 수 없게 막았습니다.</span></div>
+      </div>
+    </details>
+    <details class="issue">
+      <summary><span class="q">#6</span> <span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
       <div class="issue__body">
         <div><b data-i18n="lbP">문제</b><span data-i18n="i4p">한국어와 일본어를 바꿀 때마다 글자 크기와 줄 간격이 조금씩 달라졌습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i4c">쓰던 일본어 폰트(Noto Sans JP)에 한글이 없어서, 한국어만 다른 폰트로 바뀌어 나왔습니다.</span></div>
@@ -965,7 +973,7 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
 
   <h3 class="sub" data-i18n="fxT">아쉬운 점과 고치고 싶은 점</h3>
   <div class="limits">
-    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">주문·충전 쪽 테스트가 아직 부족합니다</b><span class="muted" data-i18n="L1b">환불·지급·주문 취소·PG 선택은 Mockito 단위 테스트 36개로 확인하지만, 포인트 충전 서비스와 컨트롤러·보안 설정은 아직 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c"><code>PointChargeService</code> 단위 테스트 + MockMvc 통합 테스트</b><span class="muted" data-i18n="L1d">중복 충전, CSRF 토큰이 없는 요청 거절, 권한별 접근 같은 시나리오를 통합 테스트로 남기고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">포인트 충전과 통합 테스트가 아직 없습니다</b><span class="muted" data-i18n="L1b">환불·지급·주문·PG 선택은 Mockito 단위 테스트로 확인하지만, 포인트 충전 서비스와 컨트롤러·보안 설정은 아직 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c"><code>PointChargeService</code> 단위 테스트 + MockMvc 통합 테스트</b><span class="muted" data-i18n="L1d">중복 충전, CSRF 토큰이 없는 요청 거절, 권한별 접근 같은 시나리오를 통합 테스트로 남기고 싶습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L2a">자동 취소가 실패하면 로그만 남습니다</b><span class="muted" data-i18n="L2b">PG 승인 뒤 주문 저장이 실패하면 결제를 자동 취소하지만, 그 취소마저 실패하면 지금은 에러 로그만 남아서 사람이 로그를 봐야 알 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L2c">실패 건을 테이블에 남기고 재시도</b><span class="muted" data-i18n="L2d">취소에 실패한 결제를 별도 테이블에 기록하고, 관리자 화면에서 확인·재시도할 수 있게 만들고 싶습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다. <code>imp_uid</code>처럼 지금 의미와 맞지 않는 컬럼 이름도 남아 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L4a">결제가 끝난 뒤 돌아오는 페이지에서만 주문을 저장합니다</b><span class="muted" data-i18n="L4b">결제 후 바로 브라우저를 닫으면, 결제는 됐는데 주문이 없을 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L4c">웹훅 공부하기</b><span class="muted" data-i18n="L4d">결제 회사가 결과를 서버에 직접 알려 주는 기능(웹훅)을 받아서, 브라우저와 상관없이 주문이 저장되게 만들고 싶습니다.</span></div></div>
@@ -1015,7 +1023,7 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
     kpT:'3行でわかる要点',
     kp1t:'決済金額はサーバーで計算し直します', kp1:'ブラウザから送られた金額は信用せず、DBの価格で計算し直して決済金額と比べます。同じチャージが二度届いても、注文番号(<code>merchant_uid</code>)に UNIQUE を付けて一度だけ処理します。',
     kp2t:'キャンセル・返金はDBが先、決済キャンセルは最後に', kp2:'注文をロックし(<code>SELECT … FOR UPDATE</code>)、「決済済み」のときだけキャンセルに変えてから精算とポイントを戻し、最後に決済をキャンセルします。決済キャンセルが失敗すると、前のDB処理はすべて元に戻ります(ロールバック)。',
-    kp3t:'見つけた問題はテストで固定しました', kp3:'再読み込みでポイントが二重に入る問題、返金の順序、同時注文時のポイント差し引きなど、実際に見つけた問題を単体テスト(JUnit 5・Mockito)36件で確認しています。',
+    kp3t:'見つけた問題はテストで固定しました', kp3:'返金の順序、注文時のポイント差し引き、Stripe の完了URLが再び呼ばれたときの誤った返金など、実際に見つけた問題を単体テスト(JUnit 5・Mockito)に残しました。',
     s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'単体テスト', s6:'ユーザー区分<small class="sub2">ゲスト・一般・クリエイター・管理者</small>',
     tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
     docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
@@ -1041,9 +1049,9 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
     tossT:'Toss Payments <span class="pg" style="background:var(--mint-soft)">ウォン</span>', jpy:'円',
     acB:'ブラウザ', acK:'Kobo サーバー', acT:'Toss',
     ta1:'注文画面を開く', ta2:'注文番号を発行', ta3:'決済画面を開く', ta4:'決済完了 → 戻る', ta5:'決済結果を渡す',
-    ta6:'★ DBの価格で金額を再計算<br>→ 決済金額と同じか比べる', ta7:'決済の承認をお願い', ta7r:'承認完了', ta8:'注文を保存・ポイントを差し引き<br>・カートを空にする',
+    ta6:'★ DBの価格で金額を再計算<br>→ 決済金額と同じか比べる<br>→ ポイントを先に差し引く', ta7:'決済の承認をお願い', ta7r:'承認完了', ta8:'注文を保存・カートを空にする<br>(失敗したら決済を自動キャンセル)',
     sb1:'円の決済を開始', sa1:'金額を再計算 → 検証用固定レート換算<br>（10KRW＝1JPY、最小50JPY）', sa2:'決済ページを作る', sb2:'ページのURL', sb3:'決済ページへ移動', sa3:'決済内容を照会',
-    sa4:'★ 決済されたか<br>★ 注文番号が同じか<br>★ 円の金額が合っているか', sa5:'返金に使う決済番号(pi_…)と<br>一緒に注文を保存',
+    sa4:'★ 決済されたか<br>★ 注文番号が同じか<br>★ 円の金額が合っているか<br>★ 返金済みの決済でないか', sa5:'決済番号(pi_…)と注文を保存<br>→ ポイントを差し引く<br>(失敗したら決済を自動キャンセル)',
     gwT:'決済会社が違っても、同じ方法でキャンセル',
     cap1:'Toss・Stripe のクラスを <code>getProviderCode()</code> の値で探して使うので、決済会社が増えても返金・キャンセルのコードはそのままです。',
     cap2:'ウォンを円に換算するとき、Stripe のルール(小数なし、最低50円)を守るようにしました。',
@@ -1108,6 +1116,7 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
     i2:'再読み込みするとポイントがまた入る可能性がありました', i2p:'決済完了のページを再読み込みすると、同じ決済でポイントがもう一度付与される可能性がありました。', i2c:'「承認 → 付与」だけで、すでに処理した決済かを確かめる段階がありませんでした。', i2s:'処理の前に先に確認し、DBでも同じ注文番号が二度保存されないように防ぎました。(05 参照)',
     i3:'返金中にエラーが出るとデータがずれる可能性がありました', i3p:'PG側の取消成功後にDB更新が失敗すると、状態が不整合になる恐れがありました。', i3c:'決済会社に送ったお願いは、DBのように元に戻す(ロールバック)ことができません。', i3s:'決済会社へのキャンセルのお願いを一番最後に移し、処理中の注文はロックして他のリクエストが触れないようにしました。',
     i5:'購入者キャンセルだけ順序が逆でした', i5p:'購入者キャンセルはPGキャンセルを先に呼び、DBを後で変えていました。行ロックもなく、ポイント全額払いの注文を同時に2回キャンセルするとポイントが二重に戻る恐れがあり、注文時のポイント差し引き結果(0件)も確認していませんでした。', i5c:'管理者返金にだけ適用した順序とロックを、購入者キャンセルと注文には適用していませんでした。コードレビューで指摘を受けて気づきました。', i5s:'購入者キャンセルも管理者返金と同じく「注文のロック → キャンセル表示(0件なら中断) → 決済キャンセルは最後」の順にそろえ、ポイントは承認前に差し引いて結果を確認するようにしました。同じミスを繰り返さないよう単体テストに残しました。',
+    i6:'自動返金が正常な注文まで返金していました', i6p:'注文の保存に失敗したら決済を自動キャンセルするようにしたところ、Stripe の完了URLが二度呼ばれると二度目が「保存失敗」と扱われ、すでに完了した注文の決済まで返金される恐れがありました。逆に、決済中に作品が販売停止になると、注文も返金もされませんでした。', i6c:'「処理済みのリクエスト(重複)」と「本当の失敗」を同じ例外として扱い、注文を作る前の確認は自動キャンセルの範囲に入っていませんでした。これもコードレビューで気づきました。', i6s:'注文番号(<code>merchant_uid</code>)ですでに保存された注文があればそのまま返し、本当の失敗のときだけ返金します。同じ会員の完了リクエストは会員の行をロックしてひとつずつ処理し、返金済みの決済やポイントチャージ用の決済は再利用できないようにしました。',
     i4:'言語を切り替えると画面がぶれていました', i4p:'韓国語と日本語を切り替えるたびに、文字の大きさや行の間隔が少しずつ変わっていました。', i4c:'使っていた日本語フォント(Noto Sans JP)にハングルがなく、韓国語だけ別のフォントで表示されていました。', i4s:'ハングルと日本語の両方が入った Pretendard JP フォントに統一しました。',
 
     // 09 돌아보며
@@ -1119,7 +1128,7 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
     lr3:'詰まったらまず公式ドキュメントを見ます', lr3d:'Toss の決済画面のエラーでブログ記事ばかり見てしばらく迷った末、公式ドキュメントのバージョンごとの変更点で答えを見つけました。それ以来、まずドキュメントを確認する習慣がつきました。',
     lr4:'読み直して初めて見えるものがありました', lr4d:'ポートフォリオ用に設計書をまとめる中で、テーブル同士のつながりの設定(FK)が抜けている所など、作るときに見落としていた点に気づきました。作って終わりにせず、振り返る時間が必要だと感じました。',
     fxT:'今後の改善点', nowL:'現状', nextL:'改善方針',
-    L1a:'注文・チャージ側のテストがまだ足りません', L1b:'返金・出金・注文キャンセル・PG選択は Mockito の単体テスト36件で確認していますが、ポイントチャージのサービスとコントローラー・セキュリティ設定はまだ手動で確認しています。', L1c:'<code>PointChargeService</code> の単体テスト + MockMvc の結合テスト', L1d:'重複チャージ、CSRFトークンのないリクエストの拒否、権限ごとのアクセスといったシナリオを結合テストで残す予定です。',
+    L1a:'ポイントチャージのテストと結合テストがまだありません', L1b:'返金・出金・注文・PG選択は Mockito の単体テストで確認していますが、ポイントチャージのサービスとコントローラー・セキュリティ設定はまだ手動で確認しています。', L1c:'<code>PointChargeService</code> の単体テスト + MockMvc の結合テスト', L1d:'重複チャージ、CSRFトークンのないリクエストの拒否、権限ごとのアクセスといったシナリオを結合テストで残す予定です。',
     L2a:'自動キャンセルが失敗するとログしか残りません', L2b:'PG承認後に注文の保存が失敗すると決済を自動キャンセルしますが、そのキャンセルまで失敗した場合は今のところエラーログしか残らず、人がログを見ないと気づけません。', L2c:'失敗した件をテーブルに記録して再試行', L2d:'キャンセルに失敗した決済を別のテーブルに記録し、管理画面で確認・再試行できるようにする予定です。',
     L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。<code>imp_uid</code> のように、今の意味と合わない列名も残っています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
     L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接通知する仕組み(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにする予定です。',
@@ -1146,6 +1155,8 @@ tossPaymentGateway.confirmPayment(paymentKey, uid, expected);
     document.title = lang === 'ja' ? JA_TITLE : KO_TITLE;
     nodes.forEach(function(n){ var k = n.dataset.i18n; n.innerHTML = (lang === 'ja' && JA[k] != null) ? JA[k] : n._ko; });
     ariaNodes.forEach(function(n){ var k = n.dataset.i18nAria; n.setAttribute('aria-label', (lang === 'ja' && JA[k] != null) ? JA[k] : n._ko); });
+    // 설계서도 같은 언어로 열리게
+    document.querySelectorAll('a.dcard').forEach(function(a){ a.setAttribute('href', a.getAttribute('href').split('?')[0] + '?lang=' + lang); });
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     // 버튼으로 직접 고른 언어만 기억 (처음 자동으로 정한 언어는 저장하지 않음)
     if (save) { try { localStorage.setItem('kobo_pf_lang', lang); } catch (e) {} }
